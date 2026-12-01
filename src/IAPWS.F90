@@ -3472,135 +3472,90 @@ contains
     PetscReal, intent(out):: props(:)  !! (pressure, internal energy)
     PetscInt, intent(out) :: err  !! error code
     ! Locals:
-    PetscReal, parameter :: dPr = 0.1e5_dp  ! Pressure interpolation interval
-    PetscReal, parameter :: dT = 0.05_dp    ! Temperature interpolation interval
-    PetscReal, parameter :: eps = 1.e-3_dp  ! Boundary tolerance
-    PetscReal :: T_a, T_b, P_a, P_b
+    PetscReal, parameter :: drho = 0.1_dp  ! Density interpolation interval
+    PetscReal, parameter :: dT = 0.05_dp   ! Temperature interpolation interval
+    PetscReal, parameter :: eps = 1.e-3_dp ! Boundary tolerance
+    PetscReal :: rho_a, rho_b, props_a(2), props_b(2), xi, T_a, T_b
 
-    call self%IAPWS95_region_type%properties(param, props, err)
-
-    if (err == 0) then
-
-       associate (d => param(1), t => param(2), p => props(1))
-         select type (thermo => self%thermo)
-         type is (IAPWS_type)
-
-            select type (region2 => thermo%region(2)%ptr)
-            type is (IAPWS_region2_type)
-
-               if (t < region2%max_temperature) then
-
-                  P_b = region2%max_pressure
-                  P_a = P_b + dPr
-
-                  if (((1._dp - eps) * P_b < p) .and. (p < P_a)) then
-                     select type (region3 => thermo%region(3)%ptr)
-                     type is (IAPWS_region3_type)
-                        if (t < thermo%temperature_bdy_1_3) then
-                           call interpolate_P(param, P_a, P_b, 1, props)
-                        else if (t < region3%max_temperature) then
-                           call interpolate_P_region3(param, P_a, P_b, &
-                                props)
-                        else
-                           call interpolate_P(param, P_a, P_b, 2, props)
-                        end if
-                     end select
+    associate (d => param(1), t => param(2))
+      select type (thermo => self%thermo)
+      type is (IAPWS_type)
+         call thermo%max_pressure_97_density(t, rho_b, err)
+         if (err == 0) then
+            rho_a = rho_b + drho
+            if (((1._dp - eps) * rho_b < d) .and. (d < rho_a)) then
+               call self%IAPWS95_region_type%properties([rho_a, t], props_a, err)
+               if (err == 0) then
+                  call boundary_props(t, props_b, err)
+                  if (err == 0) then
+                     xi = (d - rho_b) / drho
+                     props = (1._dp - xi) * props_b + xi * props_a
                   end if
-
-               else
-                  select type (region5 => self%thermo%region(5)%ptr)
-                  type is (IAPWS_region5_type)
-                     P_b = region5%max_pressure
-                     P_a = P_b + dPr
-                     if (((1._dp - eps) * P_b < p) .and. (p < P_a)) then
-                        call interpolate_P(param, P_a, P_b, 5, props)
-                     else if (t < region2%max_temperature + dT) then
-                        T_b = region2%max_temperature
-                        T_a = T_b + dT
-                        call interpolate_T_region2(param, T_a, T_b, props)
-                     end if
-                  end select
                end if
+            else
+               select type (region5 => thermo%region(5)%ptr)
+               type is (IAPWS_region5_type)
+                  T_b = region5%min_temperature
+                  T_a = T_b + dT
+                  if ((T_b <= t) .and. (t < T_a)) then
+                     call interpolate_T_region2(param, T_a, T_b, props)
+                  else
+                     call self%IAPWS95_region_type%properties(param, props, err)
+                  end if
+               end select
+            end if
+         end if
+      end select
+    end associate
 
-            end select
-         end select
-       end associate
-    end if
+   contains
 
-  contains
+     subroutine boundary_props(t, props, err)
+       !! Get fluid properties at boundary of region 0, using region
+       !! on the other side of it.
 
-    subroutine interpolate_P(param, P_a, P_b, region, props)
-      !! Interpolate properties based on pressure between region 0 and
-      !! the given region.
-      PetscReal, intent(in) :: param(:), P_a, P_b
-      PetscInt, intent(in) :: region
-      PetscReal, intent(in out) :: props(:)
-      ! Locals:
-      PetscReal :: rho_a, props_a(2), props_b(2), props0(2)
-      PetscReal :: xi
-      PetscErrorCode :: err
+       PetscReal, intent(in) :: t
+       PetscReal, intent(out) :: props(2)
+       PetscErrorCode, intent(in out) :: err
+       ! Locals:
+       PetscReal :: rho_b
 
-      props0 = props
-      associate (p => props(1), t => param(2))
-        call self%thermo%region(region)%ptr%properties([P_b, t], props_b, err)
-        if (err == 0) then
-           rho_a = props_b(1) ! Estimate for iteration
-           call self%density([P_a, t], rho_a, err)
-           if (err == 0) then
-              call self%IAPWS95_region_type%properties([rho_a, t], props_a, err)
-              if (err == 0) then
-                 xi = (p - P_b) / dPr
-                 props_b(1) = P_b
-                 props = (1._dp - xi) * props_b + xi * props_a
-              end if
-           end if
-        end if
-      end associate
+       select type (thermo => self%thermo)
+       type is (IAPWS_type)
+          select type (region2 => thermo%region(2)%ptr)
+          type is (IAPWS_region2_type)
+             select type (region3 => thermo%region(3)%ptr)
+             type is (IAPWS_region3_type)
+                if (t < thermo%temperature_bdy_1_3) then
+                   select type (region1 => thermo%region(1)%ptr)
+                   type is (IAPWS_region1_type)
+                      call region1%properties([region1%max_pressure, t], &
+                           props, err)
+                      props(1) = region1%max_pressure
+                   end select
+                else if (t < region3%max_temperature) then
+                   call region3%density([region3%max_pressure, t], rho_b, &
+                        err, polish = PETSC_TRUE)
+                   if (err == 0) then
+                      call region3%properties([rho_b, t], props, err)
+                   end if
+                else if (t < region2%max_temperature) then
+                   call region2%properties([region2%max_pressure, t], &
+                        props, err)
+                   props(1) = region2%max_pressure
+                else
+                   select type (region5 => thermo%region(5)%ptr)
+                   type is (IAPWS_region5_type)
+                      call region5%properties([region5%max_pressure, t], &
+                           props, err)
+                      props(1) = region5%max_pressure
+                   end select
+                end if
+             end select
+          end select
+       end select
 
-      if (err > 0) then ! fallback
-         props = props0
-         err = 0
-      end if
-
-    end subroutine interpolate_P
-
-!........................................................................
-
-    subroutine interpolate_P_region3(param, P_a, P_b, props)
-      !! Interpolate properties based on pressure between regions 0 and 3.
-      PetscReal, intent(in) :: param(:), P_a, P_b
-      PetscReal, intent(in out) :: props(:)
-      ! Locals:
-      PetscReal :: rho_a, rho_b, props_a(2), props_b(2), props0(2)
-      PetscReal :: xi
-      PetscErrorCode :: err
-
-      props0 = props
-      associate (d => param(1), t => param(2), p => props(1))
-        select type (region3 => self%thermo%region(3)%ptr)
-        type is (IAPWS_region3_type)
-           call region3%density([P_b, t], rho_b, err, polish = PETSC_FALSE)
-           if (err == 0) then
-              call region3%properties([rho_b, t], props_b, err)
-              rho_a = rho_b ! Estimate for iteration
-              call self%density([P_a, t], rho_a, err)
-              if (err == 0) then
-                 call self%IAPWS95_region_type%properties([rho_a, t], props_a, err)
-                 if (err == 0) then
-                    xi = (p - P_b) / dPr
-                    props = (1._dp - xi) * props_b + xi * props_a
-                 end if
-              end if
-           end if
-        end select
-      end associate
-
-      if (err > 0) then ! fallback
-         props = props0
-         err = 0
-      end if
-
-    end subroutine interpolate_P_region3
+     end subroutine boundary_props
 
 !........................................................................
 
@@ -3609,22 +3564,26 @@ contains
       PetscReal, intent(in) :: param(:), T_a, T_b
       PetscReal, intent(out) :: props(:)
       ! Locals:
-      PetscReal :: rho_a, props_a(2), props_b(2), props0(2)
-      PetscReal :: xi
+      PetscReal :: props_a(2), props_b(2), props0(2)
+      PetscReal :: p, xi
       PetscErrorCode :: err
 
       props0 = props
-      associate (p => props(1), t => param(2))
-        call self%thermo%region(2)%ptr%properties([p, T_b], props_b, err)
-        if (err == 0) then
-           rho_a = props_b(1) ! Estimate for iteration
-           call self%density([p, T_a], rho_a, err)
+      associate (d => param(1), t => param(2))
+        select type (region2 => self%thermo%region(2)%ptr)
+        type is (IAPWS_region2_type)
+           p = (50._dp + 5._dp * (d - 110._dp) / 12._dp) * 1.e6_dp ! estimate for iteration
+           call region2%pressure([d, T_b], p, err)
            if (err == 0) then
-              call self%IAPWS95_region_type%properties([rho_a, T_a], props_a, err)
-              if (err == 0) then
-                 xi = (t - T_b) / dT
-                 props(2) = (1._dp - xi) * props_b(2) + xi * props_a(2)
-              end if
+              call region2%properties([p, T_b], props_b, err)
+           end if
+        end select
+        if (err == 0) then
+           call self%IAPWS95_region_type%properties([d, T_a], props_a, err)
+           if (err == 0) then
+              xi = (t - T_b) / dT
+              props_b(1) = p
+              props = (1._dp - xi) * props_b + xi * props_a
            end if
         end if
       end associate
