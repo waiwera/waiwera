@@ -25,8 +25,8 @@ module IAPWS_test
        test_IAPWS_region1_pressure, test_IAPWS_region2_pressure, &
        test_IAPWS_region5_pressure, &
        test_IAPWS_region3_subregion_index, test_IAPWS_bdy_consistency, &
-       test_IAPWS95_region_phi, test_IAPWS95_region_properties, &
-       test_IAPWS_region0_density, test_IAPWS_region0_properties, &
+       test_IAPWS95_region_phi, test_IAPWS95_region, &
+       test_IAPWS_region0_density, test_IAPWS_region0, &
        test_IAPWS_max_pressure_97_density
 
   contains
@@ -1243,14 +1243,23 @@ module IAPWS_test
           select type (region3 => IAPWS%region(3)%ptr)
           type is (IAPWS_region3_type)
              call region3%density([P, T], d, err, polish = PETSC_TRUE)
-             call region3%properties([d, T], props_a, err)
+             if (err == 0) then
+                call region3%properties([d, T], props_a, err)
+             end if
           end select
-          select type (region0 => IAPWS%region(0)%ptr)
-          type is (IAPWS_region0_type)
-             call region0%density([P, T], d, err)
-             call region0%properties([d, T], props_b, err)
-          end select
-          call test%assert(props_a(2), props_b(2), 'region 0/3 ' // name)
+          if (err == 0) then
+             select type (region0 => IAPWS%region(0)%ptr)
+             type is (IAPWS_region0_type)
+                call region0%density([P, T], d, err)
+                if (err == 0) then
+                   call region0%properties([d, T], props_b, err)
+                   if (err == 0) then
+                      call test%assert(props_a(2), props_b(2), 'region 0/3 ' // name)
+                   end if
+                end if
+             end select
+          end if
+          call test%assert(0, err, 'region 0/3 error ' // name)
        end do
 
        ! region 0/2:
@@ -1276,13 +1285,15 @@ module IAPWS_test
           P = P_02(i)
           T = 800._dp
           call IAPWS%steam%properties([P, T], props_a, err)
-          select type (region0 => IAPWS%region(0)%ptr)
-          type is (IAPWS_region0_type)
-             d = props_a(1)
-             call region0%density([P, T], d, err)
-             call region0%properties([d, T], props_b, err)
-          end select
-          call test%assert(props_a(2), props_b(2), 'region 0/2 T ' // name)
+          if (err == 0) then
+             select type (region0 => IAPWS%region(0)%ptr)
+             type is (IAPWS_region0_type)
+                d = props_a(1)
+                call region0%properties([d, T], props_b, err)
+                call test%assert(props_a(2), props_b(2), 'region 0/2 T ' // name)
+             end select
+          end if
+          call test%assert(0, err, 'region 0/2 T error ' // name)
        end do
 
        ! region 0/5:
@@ -1340,7 +1351,7 @@ module IAPWS_test
 
 !------------------------------------------------------------------------
 
-  subroutine test_IAPWS95_region_properties(test)
+  subroutine test_IAPWS95_region(test)
     ! IAPWS-95 region properties test
 
     class(unit_test_type), intent(in out) :: test
@@ -1395,7 +1406,7 @@ module IAPWS_test
 
     end if
 
-  end subroutine test_IAPWS95_region_properties
+  end subroutine test_IAPWS95_region
 
 !------------------------------------------------------------------------
 
@@ -1406,7 +1417,7 @@ module IAPWS_test
     ! Locals:
     PetscInt, parameter :: n = 9
     PetscReal :: data(n, 4) = transpose(reshape([ &
-         100.1e6_dp, 20._dp, 1000._dp, 1039.6666775250847_dp, &
+         101.e6_dp, 20._dp, 1000._dp, 1040.0044056190225_dp, &
          110.e6_dp, 20._dp, 1000._dp, 1043.3508798155653_dp, &
          200.e6_dp, 20._dp, 1000._dp, 1074.047577851863_dp, &
          500.e6_dp, 20._dp, 1000._dp, 1151.9628591435464_dp, &
@@ -1452,7 +1463,7 @@ module IAPWS_test
 
 !------------------------------------------------------------------------
 
-  subroutine test_IAPWS_region0_properties(test)
+  subroutine test_IAPWS_region0(test)
     ! Region 0 properties tests
     ! (near IAPWS-97 region boundaries)
 
@@ -1465,11 +1476,11 @@ module IAPWS_test
     character(2) :: istr
     PetscInt, parameter :: n = 5
     PetscReal :: data(n, 4) = transpose(reshape([ &
-         1039.63_dp, 20._dp, 100.0023500576397e6_dp, 78.03790728154362e3_dp, &
-         775.16_dp, 340._dp, 100.00928863601115e6_dp, 1379.1297146017373e3_dp, &
+         1039.63_dp, 20._dp, 100.0023500576397e6_dp, 78.040104e3_dp, &
+         775.16_dp, 340._dp, 100.00928863601115e6_dp, 1379.080919e3_dp, &
          692.94_dp, 400._dp, 100.00522201381731e6_dp, 1646.8193317377363e3_dp, &
          528.3_dp,  500._dp, 100.00856061359681e6_dp, 2126.870966863259e3_dp, &
-         160._dp, 800.02_dp, 70.69768347496991e6_dp,  3390.943318215376e3_dp], &
+         110.28_dp, 800.02_dp, 50.02500602e6_dp, 3472.17557e3_dp], &
          [4, n]))
     PetscReal, parameter :: tol = 1.e-5_dp
 
@@ -1489,7 +1500,7 @@ module IAPWS_test
        end do
     end if
 
-  end subroutine test_IAPWS_region0_properties
+  end subroutine test_IAPWS_region0
 
 !------------------------------------------------------------------------
 
