@@ -2373,7 +2373,7 @@ contains
          end select
          min_pressure = (1._dp - eps) * b23_pressure
          if ((props(1) >= min_pressure) .and. &
-              (props(1) <= self%max_pressure) .and. &
+              (props(1) <= (1._dp + eps) * self%max_pressure) .and. &
               (props(2) > 0._dp)) then
             err = 0
          else
