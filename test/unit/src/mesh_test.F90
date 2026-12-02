@@ -1279,6 +1279,27 @@ contains
     call minc_rock_test_case(json_str, "case 3", 1, [0.6_dp, 0.7_dp], &
          [0.02_dp, 1._dp / 30._dp], [14, 35])
 
+    json_str = &
+         '{"mesh": {"filename": "' // trim(adjustl(data_path)) // 'mesh/7x7grid.exo",' // &
+         '  "zones": {"all": {"-": null}, "W": {"x": [0, 1500]}, "E": {"-": "W"}},' // &
+         '  "minc": {"rock": [{"zones": "W", ' // &
+         '                      "fracture": {"type": "fractureW"}, ' // &
+         '                      "matrix": {"type": "matrixW"}}, ' // &
+         '                    {"zones": "E", ' // &
+         '                       "fracture": {"type": "fractureE"}, ' // &
+         '                       "matrix": {"type": "matrixE"}}], ' // &
+         '           "geometry": {"fracture": {"volume": 0.1, "planes": 3, ' // &
+         '                          "spacing": 100}, ' // &
+         '                        "matrix": {"volume": 0.9}}}},' // &
+         ' "rock": {"types": [{"name": "original", "porosity": 0.1, "zones": "all"}, ' // &
+         '                    {"name": "fractureW", "porosity": 0.6}, ' // &
+         '                    {"name": "matrixW", "porosity": 0.02}, ' // &
+         '                    {"name": "fractureE", "porosity": 0.7}, ' // &
+         '                    {"name": "matrixE"}]}}'
+
+    call minc_rock_test_case(json_str, "case 4", 1, [0.6_dp, 0.7_dp], &
+         [0.02_dp, 1._dp / 30._dp], [14, 35])
+
   contains
 
     subroutine minc_rock_test_case(json_str, title, num_levels, &
@@ -1312,6 +1333,7 @@ contains
       PetscInt, pointer :: minc_points(:)
       PetscReal :: expected_porosity
       character(8) :: levelstr
+      character(9) :: cellstr
 
       num_minc_rocktypes = size(expected_fracture_porosity)
 
@@ -1365,6 +1387,7 @@ contains
                c = minc_points(i)
                if (mesh%ghost_cell(c) < 0) then
                   fracture_natural = mesh%local_to_parent_natural(c)
+                  write(cellstr, '(a, i2)') ' cell ', fracture_natural
                   fracture_local = natural_to_local_cell_index(mesh%cell_natural_global, &
                        l2g, fracture_natural)
                   call DMLabelGetValue(minc_rocktype_label, fracture_local, &
@@ -1377,7 +1400,7 @@ contains
                   offset = global_section_offset(section, c, rock_range_start)
                   call rock%assign(rock_array, offset)
                   call test%assert(expected_porosity, rock%porosity, &
-                       title // levelstr)
+                       title // cellstr // levelstr)
                end if
             end do
             call ISRestoreIndicesF90(minc_IS, minc_points, ierr); CHKERRQ(ierr)
