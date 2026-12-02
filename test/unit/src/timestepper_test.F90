@@ -258,6 +258,7 @@ contains
     PetscErrorCode, intent(out) :: err
     ! Locals:
     PetscErrorCode :: ierr
+    err = 0
     call VecCopy(y, lhs, ierr); CHKERRQ(ierr)
   end subroutine lhs_test_ode
 
@@ -270,6 +271,7 @@ contains
     PetscErrorCode, intent(out) :: err
     ! Locals:
     PetscErrorCode :: ierr
+    err = 0
     call VecSet(rhs, 0._dp, ierr); CHKERRQ(ierr)
   end subroutine rhs_test_ode
 
@@ -280,7 +282,7 @@ contains
     Vec, intent(in) :: y
     PetscInt, intent(in), optional :: perturbed_columns(:)
     PetscErrorCode, intent(out) :: err
-    continue
+    err = 0
   end subroutine pre_eval_test_ode
 
   subroutine exact_test_ode(self, t, v)
