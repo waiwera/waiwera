@@ -59,6 +59,7 @@ module mesh_module
      PetscInt, public :: dim !! DM dimension
      PetscInt :: depth !! DM depth
      type(dm_stratum_type), allocatable, public :: strata(:) !! Mesh strata (used for MINC point calculations)
+     PetscInt, allocatable, public :: minc_level_cells(:, :) !! MINC cells for each level
      IS, public :: cell_index !! Index set defining natural to global cell ordering (without boundary cells)
      AO, public :: cell_natural_global !! Application ordering to convert between natural and global cell indices
      AO, public :: original_cell_natural_global !! Natural-to-global AO for original DM
@@ -1043,6 +1044,9 @@ contains
        call ISDestroy(self%cell_parent_natural, ierr); CHKERRQ(ierr)
        call self%destroy_minc()
        call self%destroy_strata()
+       if (allocated(self%minc_level_cells)) then
+          deallocate(self%minc_level_cells)
+       end if
     end if
     call self%zones%destroy(mesh_zones_node_data_destroy)
 
@@ -2217,7 +2221,6 @@ contains
     PetscInt :: num_minc_cells
     PetscInt :: num_new_points, max_num_levels
     PetscInt, allocatable :: stratum_shift(:)
-    PetscInt, allocatable :: minc_level_cells(:,:)
     PetscInt, allocatable :: minc_level_cell_count(:)
     PetscErrorCode :: ierr
 
@@ -2239,7 +2242,7 @@ contains
     max_num_levels = maxval(self%minc%num_levels)
 
     call self%setup_minc_level_cells(max_num_levels, &
-         minc_level_cells, minc_level_cell_count, num_minc_cells)
+         minc_level_cell_count, num_minc_cells)
 
     num_new_points = num_minc_cells * (self%depth + 1)
     call DMPlexSetChart(minc_dm, start_chart, &
@@ -2248,21 +2251,18 @@ contains
          max_num_levels, minc_level_cell_count, stratum_shift)
     self%strata%num_minc_points = num_minc_cells
 
-    call self%set_minc_dm_cone_sizes(minc_dm, num_minc_cells, &
-         max_num_levels, minc_level_cells)
+    call self%set_minc_dm_cone_sizes(minc_dm, num_minc_cells)
     call DMSetUp(minc_dm, ierr); CHKERRQ(ierr)
-    call self%set_minc_dm_cones(minc_dm, max_num_levels, &
-         minc_level_cells)
+    call self%set_minc_dm_cones(minc_dm)
 
     call DMPlexSymmetrize(minc_dm, ierr); CHKERRQ(ierr)
     call DMPlexGetOverlap(self%dm, overlap, ierr); CHKERRQ(ierr)
     call DMPlexSetOverlap(minc_dm, PETSC_NULL_DM, overlap, ierr); CHKERRQ(ierr)
 
-    call self%transfer_labels_to_minc_dm(minc_dm, max_num_levels)
-    call self%set_minc_dm_cell_types(minc_dm, max_num_levels, minc_level_cells)
-    call self%setup_minc_dm_depth_label(minc_dm, max_num_levels, &
-         minc_level_cells)
-    call self%setup_minc_output_data(minc_dm, max_num_levels, minc_level_cells)
+    call self%transfer_labels_to_minc_dm(minc_dm)
+    call self%set_minc_dm_cell_types(minc_dm)
+    call self%setup_minc_dm_depth_label(minc_dm)
+    call self%setup_minc_output_data(minc_dm)
 
     call dm_set_fv_adjacency(minc_dm)
     call dm_set_default_data_layout(minc_dm, self%dof)
@@ -2270,14 +2270,12 @@ contains
     call dm_setup_global_section(minc_dm)
 
     call self%setup_minc_dm_cell_natural_global(minc_dm, max_num_levels, &
-         minc_level_cells, minc_level_cell_count, num_minc_cells)
+         minc_level_cell_count, num_minc_cells)
     self%cell_natural = dm_natural_order_IS(minc_dm, self%cell_natural_global)
-    call self%setup_minc_geometry(minc_dm, max_num_levels, &
-         minc_level_cells)
+    call self%setup_minc_geometry(minc_dm)
     call self%setup_minc_coordinates(minc_dm)
 
-    deallocate(minc_level_cells, minc_level_cell_count, &
-         stratum_shift)
+    deallocate(minc_level_cell_count, stratum_shift)
 
     self%dm = minc_dm
 
@@ -2285,15 +2283,13 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_setup_minc_level_cells(self, &
-       max_num_levels, minc_level_cells, &
+  subroutine mesh_setup_minc_level_cells(self, max_num_levels, &
        minc_level_cell_count, num_minc_cells)
     !! Set up minc_level_cells and minc_level_cell_count
     !! arrays.
 
     class(mesh_type), intent(in out) :: self
     PetscInt, intent(in) :: max_num_levels
-    PetscInt, allocatable, intent(out) :: minc_level_cells(:,:)
     PetscInt, allocatable, intent(out) :: minc_level_cell_count(:)
     PetscInt, intent(out) :: num_minc_cells
     ! Locals:
@@ -2305,9 +2301,9 @@ contains
 
     call DMGetLabel(self%dm, "ghost", ghost_label, ierr); CHKERRQ(ierr)
 
-    allocate(minc_level_cells(max_num_levels, &
+    allocate(self%minc_level_cells(max_num_levels, &
          self%strata(0)%start: self%strata(0)%end - 1))
-    minc_level_cells = -1
+    self%minc_level_cells = -1
     allocate(minc_level_cell_count(max_num_levels))
     minc_level_cell_count = 0
 
@@ -2324,7 +2320,7 @@ contains
                call DMLabelGetValue(ghost_label, c, ghost, ierr)
                if (ghost < 0) then
                   do m = 1, self%minc(iminc)%num_levels
-                     minc_level_cells(m, c) = minc_level_cell_count(m)
+                     self%minc_level_cells(m, c) = minc_level_cell_count(m)
                      minc_level_cell_count(m) = minc_level_cell_count(m) + 1
                   end do
                end if
@@ -2383,16 +2379,12 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_set_minc_dm_cone_sizes(self, minc_dm, &
-       num_minc_cells, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_set_minc_dm_cone_sizes(self, minc_dm, num_minc_cells)
     !! Sets cone sizes for MINC DM.
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: num_minc_cells, max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
+    PetscInt, intent(in) :: num_minc_cells
     ! Locals:
     PetscInt :: ic, p, minc_p, orig_cone_size, cone_size
     PetscInt :: iminc, m, h, c, ghost
@@ -2418,7 +2410,7 @@ contains
 
           do m = 1, self%minc(iminc)%num_levels
              ! MINC cells:
-             ic = minc_level_cells(m, c)
+             ic = self%minc_level_cells(m, c)
              minc_p = self%strata(0)%minc_point(ic, m)
              if (m < self%minc(iminc)%num_levels) then
                 cone_size = 2
@@ -2461,17 +2453,13 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_set_minc_dm_cones(self, minc_dm, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_set_minc_dm_cones(self, minc_dm)
     !! Sets cones and cone orientations for MINC DM.
 
     use dm_utils_module, only: dm_stratum_type, dm_copy_cone_orientation
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     ! Locals:
     PetscInt :: c, p, m, h, iminc, ic, ic_m1, ghost
     DMLabel :: minc_zone_label, ghost_label
@@ -2494,7 +2482,7 @@ contains
        if ((iminc > 0) .and. (ghost < 0)) then
 
           ! Fracture cells:
-          ic_m1 = minc_level_cells(1, c)
+          ic_m1 = self%minc_level_cells(1, c)
           face_p = self%strata(1)%minc_point(ic_m1, 1)
           cell_cone = [self%strata(1)%minc_point(points, 0), [face_p]]
           call DMPlexSetCone(minc_dm, minc_p, cell_cone, ierr); CHKERRQ(ierr)
@@ -2509,11 +2497,11 @@ contains
 
           do m = 1, self%minc(iminc)%num_levels
              ! MINC cells:
-             ic = minc_level_cells(m, c)
+             ic = self%minc_level_cells(m, c)
              minc_p = self%strata(0)%minc_point(ic, m)
              face_p = self%strata(1)%minc_point(ic, m)
              if (m < self%minc(iminc)%num_levels) then
-                ic_m1 = minc_level_cells(m + 1, c)
+                ic_m1 = self%minc_level_cells(m + 1, c)
                 inner_face_p = self%strata(1)%minc_point(ic_m1, m + 1)
                 minc_cone = [face_p, inner_face_p]
              else
@@ -2560,15 +2548,11 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_setup_minc_dm_depth_label(self, minc_dm, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_setup_minc_dm_depth_label(self, minc_dm)
     !! Set DAG depth label for MINC points added to the DM.
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     ! Locals:
     PetscInt :: iminc, num_minc_zone_cells
     PetscInt :: i, c, m, ic, minc_p, h
@@ -2587,7 +2571,7 @@ contains
             do i = 1, num_minc_zone_cells
                c = minc_cells(i)
                do m = 1, self%minc(iminc)%num_levels
-                  ic = minc_level_cells(m, c)
+                  ic = self%minc_level_cells(m, c)
                   do h = 0, self%depth
                      minc_p = self%strata(h)%minc_point(ic, m)
                      associate(p_depth => self%depth - h)
@@ -2605,7 +2589,7 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_transfer_labels_to_minc_dm(self, minc_dm, max_num_levels)
+  subroutine mesh_transfer_labels_to_minc_dm(self, minc_dm)
     !! Transfers labels from original DM to MINC DM fracture points,
     !! applying appropriate shifts to the point indices.
 
@@ -2613,7 +2597,6 @@ contains
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
 
     ! Locals:
     PetscInt :: p, minc_p, h, l, iid, ip, label_value
@@ -2665,17 +2648,13 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_set_minc_dm_cell_types(self, minc_dm, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_set_minc_dm_cell_types(self, minc_dm)
     !! Set cell types for all MINC DM points.
 
     use dm_utils_module, only: dm_point_stratum_height
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     ! Locals:
     PetscInt :: start_chart, end_chart, p, ct, dim
     PetscInt :: ic, minc_p, h, d
@@ -2712,7 +2691,7 @@ contains
        call DMLabelGetValue(ghost_label, c, ghost, ierr)
        if ((iminc > 0) .and. (ghost < 0)) then
           do m = 1, self%minc(iminc)%num_levels
-             ic = minc_level_cells(m, c)
+             ic = self%minc_level_cells(m, c)
              do h = 0, self%depth
                 minc_p = self%strata(h)%minc_point(ic, m)
                 d = dim - h
@@ -2728,8 +2707,7 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_setup_minc_output_data(self, minc_dm, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_setup_minc_output_data(self, minc_dm)
     !! Sets up minc_level DM label on MINC DM, and
     !! cell_parent_natural IS, both used for output purposes. The
     !! minc_level label contains the MINC level assigned to each
@@ -2742,9 +2720,6 @@ contains
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     ! Locals:
     PetscInt :: m, ic, i, c, ghost, minc_p, start_cell, end_cell
     PetscInt, allocatable :: natural(:)
@@ -2793,7 +2768,7 @@ contains
                      if (m == 0) then
                         minc_p = c
                      else
-                        ic = minc_level_cells(m, c)
+                        ic = self%minc_level_cells(m, c)
                         minc_p = self%strata(0)%minc_point(ic, m)
                         natural(minc_p) = local_to_natural_cell_index( &
                              self%cell_natural_global, l2g, c)
@@ -2818,8 +2793,7 @@ contains
 !------------------------------------------------------------------------
 
   subroutine mesh_setup_minc_dm_cell_natural_global(self, minc_dm, &
-       max_num_levels, minc_level_cells, minc_level_cell_count, &
-       num_minc_cells)
+       max_num_levels, minc_level_cell_count, num_minc_cells)
 
     !! Sets up natural-to-global AO for MINC DM, and overwrites
     !! original AO.
@@ -2831,8 +2805,6 @@ contains
     class(mesh_type), intent(in out) :: self
     DM, intent(in) :: minc_dm
     PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     PetscInt, intent(in) :: minc_level_cell_count(max_num_levels)
     PetscInt, intent(in) :: num_minc_cells
     ! Locals:
@@ -2894,7 +2866,7 @@ contains
          end if
 
          do c = self%strata(0)%start, self%strata(0)%end - 1
-            ic = minc_level_cells(m, c)
+            ic = self%minc_level_cells(m, c)
             if (ic >= 0) then
                p = self%strata(0)%minc_point(ic, m)
                ic = ic + 1
@@ -3025,8 +2997,7 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine mesh_setup_minc_geometry(self, minc_dm, max_num_levels, &
-       minc_level_cells)
+  subroutine mesh_setup_minc_geometry(self, minc_dm)
     !! Sets up cell and face geometry vectors for MINC mesh. These
     !! overwrite the original geometry vectors.
 
@@ -3036,9 +3007,6 @@ contains
 
     class(mesh_type), intent(in out) :: self
     DM, intent(in out) :: minc_dm
-    PetscInt, intent(in) :: max_num_levels
-    PetscInt, intent(in) :: minc_level_cells(max_num_levels, &
-         self%strata(0)%start: self%strata(0)%end - 1)
     ! Locals:
     PetscInt :: cell_variable_dim(num_cell_variables), &
          face_variable_dim(num_face_variables)
@@ -3140,7 +3108,7 @@ contains
                   cell%volume = orig_volume * minc%volume(1)
                   do m = 1, minc%num_levels
                      ! Assign MINC cell geometry:
-                     ic = minc_level_cells(m, c)
+                     ic = self%minc_level_cells(m, c)
                      minc_p = self%strata(0)%minc_point(ic, m)
                      minc_cell_offset = section_offset(minc_cell_section, minc_p)
                      call cell%assign_geometry(minc_cell_geom_array, minc_cell_offset)
@@ -3223,8 +3191,7 @@ contains
     type(rock_type) :: orig_rock, rock
     type(fson_value), pointer :: minc_json, minci_json
     type(fson_value), pointer :: rock_json, rocki_json
-    PetscInt :: minc_type, max_num_levels, dof, minc_rocktype_zone_index
-    PetscInt, allocatable :: ic(:)
+    PetscInt :: minc_type, max_num_levels, dof, minc_rocktype_zone_index, ic
     type(rock_type) :: fracture_rock, matrix_rock
     PetscReal :: fracture_porosity, matrix_porosity
     PetscReal, pointer, contiguous :: fracture_rock_array(:), &
@@ -3256,8 +3223,6 @@ contains
     call matrix_rock%assign(matrix_rock_array, 1)
 
     max_num_levels = maxval(self%minc%num_levels)
-    allocate(ic(max_num_levels))
-    ic = 0
     h = 0
     minc_rocktype_zone_index = 1
     
@@ -3324,7 +3289,8 @@ contains
                                    orig_offset + dof - 1))
 
                                 do m = 1, minc%num_levels
-                                   cell_p = self%strata(h)%minc_point(ic(m), m)
+                                   ic = self%minc_level_cells(m, c)
+                                   cell_p = self%strata(h)%minc_point(ic, m)
                                    offset = global_section_offset(section, cell_p, rock_range_start)
                                    ! Update specified matrix properties:
                                    associate(matrix_properties => rock_array(offset: &
@@ -3335,7 +3301,6 @@ contains
                                    end associate
                                    call rock%assign(rock_array, offset)
                                    rock%porosity = matrix_porosity
-                                   ic(m) = ic(m) + 1
                                 end do
 
                                 ! Update specified fracture properties:
@@ -3370,7 +3335,6 @@ contains
        end associate
     end do
 
-    deallocate(ic)
     call fracture_rock%destroy()
     call matrix_rock%destroy()
     deallocate(fracture_rock_array, matrix_rock_array)
