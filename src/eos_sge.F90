@@ -53,7 +53,7 @@ module eos_sge_module
      procedure, public :: enforce_consistency => eos_sge_enforce_consistency
      procedure, public :: region_1_fluid_properties => eos_sge_region_1_fluid_properties
      procedure, public :: region_2_5_fluid_properties => eos_sge_region_2_5_fluid_properties
-     procedure, public :: region_3_fluid_properties => eos_sge_region_3_fluid_properties
+     procedure, public :: region_0_3_fluid_properties => eos_sge_region_0_3_fluid_properties
      procedure, public :: region_4_fluid_properties => eos_sge_region_4_fluid_properties
      procedure, public :: primary_variables => eos_sge_primary_variables
      procedure, public :: check_primary_variables => eos_sge_check_primary_variables
@@ -138,13 +138,14 @@ contains
        call fson_get_mpi(json, "eos.primary.scale.partial_pressure", &
             default_partial_pressure_scale, partial_pressure_scale, logfile)
     end select
-    allocate(self%primary_scale(3, 5))
+    allocate(self%primary_scale(3, 0:5))
     self%primary_scale = reshape([ &
+          density_scale, temperature_scale, partial_pressure_scale, &
           pressure_scale, temperature_scale, partial_pressure_scale, &
           pressure_scale, temperature_scale, partial_pressure_scale, &
           density_scale, temperature_scale, partial_pressure_scale, &
           pressure_scale, 1._dp, partial_pressure_scale, &
-          pressure_scale, temperature_scale, partial_pressure_scale], [3, 5])
+          pressure_scale, temperature_scale, partial_pressure_scale], [3, 6])
 
     self%thermo => thermo
 
@@ -538,9 +539,9 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine eos_sge_region_3_fluid_properties(self, primary, rock, fluid, err)
-    !! Calculate region 3 fluid properties from region and primary
-    !! variables for supercritical water, NCG and energy EOS.
+  subroutine eos_sge_region_0_3_fluid_properties(self, primary, rock, fluid, err)
+    !! Calculate region 0 or 3 fluid properties from region and
+    !! primary variables for supercritical water, NCG and energy EOS.
 
     use fluid_module, only: fluid_type
     use rock_module, only: rock_type
@@ -551,118 +552,116 @@ contains
     type(fluid_type), intent(in out) :: fluid !! Fluid object
     PetscErrorCode, intent(out) :: err
     ! Locals:
-    PetscInt :: p, pp, phases, pseudo_phases, effective_phases
+    PetscInt :: r, p, pp, phases, pseudo_phases, effective_phases
     PetscReal :: water_properties(2), gas_properties(2), xg
     PetscReal :: viscosity, energy_solution, water_enthalpy
     PetscReal :: effective_water_pressure, effective_water_density
     PetscReal :: effective_water_internal_energy, effective_gas_density
 
     err = 0
+    r = nint(fluid%region)
 
-    associate(water_density => primary(1), temperature => primary(2))
+    associate(water_density => primary(1), temperature => primary(2), &
+         region => self%thermo%region(r)%ptr)
 
-      select type (region => self%thermo%region(3)%ptr)
-      type is (IAPWS_region3_type)
+      fluid%temperature = temperature
+      fluid%permeability_factor = 1._dp
 
-         fluid%temperature = temperature
-         fluid%permeability_factor = 1._dp
+      call region%properties(primary(1:2), water_properties, err)
 
-         call region%properties(primary(1:2), water_properties, err)
+      if (err == 0) then
 
-         if (err == 0) then
+         associate (water_pressure => water_properties(1), &
+              water_internal_energy => water_properties(2), &
+              partial_pressure => primary(3), &
+              gas_density => gas_properties(1), &
+              gas_enthalpy => gas_properties(2))
 
-            associate (water_pressure => water_properties(1), &
-                 water_internal_energy => water_properties(2), &
-                 partial_pressure => primary(3), &
-                 gas_density => gas_properties(1), &
-                 gas_enthalpy => gas_properties(2))
+           fluid%pressure = water_pressure + partial_pressure
+           fluid%partial_pressure = [water_pressure, partial_pressure]
+           call self%phase_composition(fluid, err)
 
-              fluid%pressure = water_pressure + partial_pressure
-              fluid%partial_pressure = [water_pressure, partial_pressure]
-              call self%phase_composition(fluid, err)
+           if (err == 0) then
+
+              do p = 1, self%num_phases
+                 call fluid%phase(p)%zero()
+              end do
+
+              call self%phase_saturations(primary, fluid)
+
+              call self%gas%properties(fluid%partial_pressure(2), fluid%temperature, &
+                   gas_properties, err)
 
               if (err == 0) then
 
-                 do p = 1, self%num_phases
-                    call fluid%phase(p)%zero()
-                 end do
+                 phases = nint(fluid%phase_composition)
+                 p = self%region3_phase(phases)
+                 associate (phase => fluid%phase(p))
 
-                 call self%phase_saturations(primary, fluid)
+                   phase%saturation = 1._dp
+                   phase%relative_permeability = 1._dp
+                   phase%capillary_pressure =  0._dp
 
-                 call self%gas%properties(fluid%partial_pressure(2), fluid%temperature, &
-                      gas_properties, err)
+                   select type (thermo => self%thermo)
+                   type is (IAPWS_type)
+                      call thermo%pi_liquidlike(water_pressure, temperature, &
+                           water_density, fluid%liquidlike_fraction, &
+                           pseudo_phases, err)
+                   end select
 
-                 if (err == 0) then
+                   if (err == 0) then
 
-                    phases = nint(fluid%phase_composition)
-                    p = self%region3_phase(phases)
-                    associate (phase => fluid%phase(p))
+                      fluid%supercritical_phases = dble(pseudo_phases)
+                      if (fluid%is_supercritical()) then
+                         effective_phases = pseudo_phases
+                      else
+                         effective_phases = phases
+                      end if
+                      if (effective_phases == 1) then
+                         ! Liquid or liquid-like SCF:
+                         pp = 1
+                      else
+                         pp = 2
+                      end if
 
-                      phase%saturation = 1._dp
-                      phase%relative_permeability = 1._dp
-                      phase%capillary_pressure =  0._dp
-
-                      select type (thermo => self%thermo)
-                      type is (IAPWS_type)
-                         call thermo%pi_liquidlike(water_pressure, temperature, &
-                              water_density, fluid%liquidlike_fraction, &
-                              pseudo_phases, err)
-                      end select
+                      call effective_liquid_properties(pp, r, fluid%pressure, &
+                           temperature, partial_pressure, water_pressure, &
+                           water_density, water_internal_energy, &
+                           effective_water_pressure, effective_water_density, &
+                           effective_water_internal_energy, err)
 
                       if (err == 0) then
 
-                         fluid%supercritical_phases = dble(pseudo_phases)
-                         if (fluid%is_supercritical()) then
-                            effective_phases = pseudo_phases
-                         else
-                            effective_phases = phases
-                         end if
-                         if (effective_phases == 1) then
-                            ! Liquid or liquid-like SCF:
-                            pp = 1
-                         else
-                            pp = 2
-                         end if
-
-                         call effective_liquid_properties(pp, fluid%pressure, &
-                              temperature, partial_pressure, water_pressure, &
-                              water_density, water_internal_energy, &
+                         call self%effective_gas_properties(pp, fluid, &
                               effective_water_pressure, effective_water_density, &
-                              effective_water_internal_energy, err)
+                              gas_density, energy_solution, effective_gas_density, &
+                              xg, viscosity, err)
 
                          if (err == 0) then
-
-                            call self%effective_gas_properties(pp, fluid, &
-                                 effective_water_pressure, effective_water_density, &
-                                 gas_density, energy_solution, effective_gas_density, &
-                                 xg, viscosity, err)
-
-                            if (err == 0) then
-                               phase%density = effective_water_density + &
-                                    effective_gas_density
-                               phase%mass_fraction = [1._dp - xg, xg]
-                               water_enthalpy = effective_water_internal_energy &
-                                    + effective_water_pressure / effective_water_density
-                               phase%specific_enthalpy = (water_enthalpy * (1._dp - xg) &
-                                    + (gas_enthalpy + energy_solution) * xg)
-                               phase%internal_energy = phase%specific_enthalpy &
-                                    - fluid%pressure / phase%density
-                               phase%viscosity = viscosity
-                            end if
-
+                            phase%density = effective_water_density + &
+                                 effective_gas_density
+                            phase%mass_fraction = [1._dp - xg, xg]
+                            water_enthalpy = effective_water_internal_energy &
+                                 + effective_water_pressure / effective_water_density
+                            phase%specific_enthalpy = (water_enthalpy * (1._dp - xg) &
+                                 + (gas_enthalpy + energy_solution) * xg)
+                            phase%internal_energy = phase%specific_enthalpy &
+                                 - fluid%pressure / phase%density
+                            phase%viscosity = viscosity
                          end if
+
                       end if
-                    end associate
-                 end if
+                   end if
+                 end associate
               end if
-            end associate
-         end if
-      end select
+           end if
+         end associate
+      end if
     end associate
 
   contains
 
-    subroutine effective_liquid_properties(p, pressure, temperature, &
+    subroutine effective_liquid_properties(p, r, pressure, temperature, &
          partial_pressure, water_pressure, water_density, &
          water_internal_energy, effective_water_pressure, &
          effective_water_density, effective_water_internal_energy, err)
@@ -673,6 +672,7 @@ contains
       !! equal at the critical point.
 
       PetscInt, intent(in) :: p !! phase index
+      PetscInt, intent(in) :: r !! region index
       PetscReal, intent(in) :: pressure, temperature, partial_pressure
       PetscReal, intent(in) :: water_pressure, water_density, &
            water_internal_energy
@@ -689,19 +689,25 @@ contains
          xi = self%partial_pressure_coefficient(temperature, liquid = PETSC_TRUE)
          effective_water_pressure = pressure - xi * partial_pressure
 
-         select type (region => self%thermo%region(3)%ptr)
+         select type (region => self%thermo%region(r)%ptr)
+         type is (IAPWS_region0_type)
+            call region%density([effective_water_pressure, temperature], &
+                 effective_water_density, err)
          type is (IAPWS_region3_type)
             call region%density([effective_water_pressure, temperature], &
                  effective_water_density, err, polish = PETSC_TRUE, &
                  phases = SUBREGION_PHASES_LIQUID)
-            if (err == 0) then
-               call region%properties([effective_water_density, temperature], &
-                    props, err)
-               if (err == 0) then
-                  effective_water_internal_energy = props(2)
-               end if
-            end if
          end select
+
+         associate (region => self%thermo%region(r)%ptr)
+           if (err == 0) then
+              call region%properties([effective_water_density, temperature], &
+                   props, err)
+              if (err == 0) then
+                 effective_water_internal_energy = props(2)
+              end if
+           end if
+         end associate
 
       else
          effective_water_pressure = water_pressure
@@ -711,7 +717,7 @@ contains
 
     end subroutine effective_liquid_properties
 
-  end subroutine eos_sge_region_3_fluid_properties
+  end subroutine eos_sge_region_0_3_fluid_properties
 
 !------------------------------------------------------------------------
 

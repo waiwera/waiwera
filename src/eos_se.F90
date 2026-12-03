@@ -61,7 +61,7 @@ module eos_se_module
      procedure, public :: fluid_properties => eos_se_fluid_properties
      procedure, public :: region_1_fluid_properties => eos_se_region_1_fluid_properties
      procedure, public :: region_2_5_fluid_properties => eos_se_region_2_5_fluid_properties
-     procedure, public :: region_3_fluid_properties => eos_se_region_3_fluid_properties
+     procedure, public :: region_0_3_fluid_properties => eos_se_region_0_3_fluid_properties
      procedure, public :: region_4_fluid_properties => eos_se_region_4_fluid_properties
      procedure, public :: primary_variables => eos_se_primary_variables
      procedure, public :: phase_saturations => eos_se_phase_saturations
@@ -132,13 +132,14 @@ contains
          temperature_scale, logfile)
     call fson_get_mpi(json, "eos.primary.scale.density", default_density_scale, &
          density_scale, logfile)
-    allocate(self%primary_scale(2, 5))
+    allocate(self%primary_scale(2, 0:5))
     self%primary_scale = reshape([ &
+          density_scale, temperature_scale, &
           pressure_scale, temperature_scale, &
           pressure_scale, temperature_scale, &
           density_scale, temperature_scale, &
           pressure_scale, 1._dp, &
-          pressure_scale, temperature_scale], [2, 5])
+          pressure_scale, temperature_scale], [2, 6])
 
     self%thermo => thermo
 
@@ -1406,9 +1407,9 @@ contains
 
 !------------------------------------------------------------------------
 
-  subroutine eos_se_region_3_fluid_properties(self, primary, rock, fluid, err)
-    !! Calculate region 3 fluid properties from region and primary
-    !! variables for pure supercritical water and energy EOS.
+  subroutine eos_se_region_0_3_fluid_properties(self, primary, rock, fluid, err)
+    !! Calculate region 0 or 3 fluid properties from region and
+    !! primary variables for pure supercritical water and energy EOS.
 
     use fluid_module, only: fluid_type
     use rock_module, only: rock_type
@@ -1419,72 +1420,70 @@ contains
     type(fluid_type), intent(in out) :: fluid !! Fluid object
     PetscErrorCode, intent(out) :: err
     ! Locals:
-    PetscInt :: p, pseudo_phases
+    PetscInt :: p, pseudo_phases, r
     PetscReal :: properties(2), PT(2), pi_liq
 
     err = 0
+    r = nint(fluid%region)
 
-    associate(density => primary(1), temperature => primary(2))
+    associate(density => primary(1), temperature => primary(2), &
+         region => self%thermo%region(r)%ptr)
 
-      select type (region => self%thermo%region(3)%ptr)
-      type is (IAPWS_region3_type)
+      fluid%temperature = temperature
+      call region%properties(primary, properties, err)
 
-         fluid%temperature = temperature
-         call region%properties(primary, properties, err)
+      if (err == 0) then
 
-         if (err == 0) then
+         associate(pressure => properties(1), internal_energy => properties(2))
 
-            associate(pressure => properties(1), internal_energy => properties(2))
+           fluid%pressure = pressure
+           PT = [pressure, temperature]
+           call self%partial_pressures(PT, r, fluid%partial_pressure, err)
+           if (err == 0) then
 
-              fluid%pressure = pressure
-              PT = [pressure, temperature]
-              call self%partial_pressures(PT, 3, fluid%partial_pressure, err)
+              fluid%permeability_factor = 1._dp
+
+              call self%phase_composition(fluid, err)
               if (err == 0) then
 
-                 fluid%permeability_factor = 1._dp
+                 do p = 1, self%num_phases
+                    call fluid%phase(p)%zero()
+                 end do
 
-                 call self%phase_composition(fluid, err)
+                 call self%phase_saturations(primary, fluid)
+
+                 p = self%region3_phase(nint(fluid%phase_composition))
+                 associate(phase => fluid%phase(p))
+                   phase%saturation = 1._dp
+                   phase%relative_permeability = 1._dp
+                   phase%capillary_pressure = 0._dp
+                   phase%density = density
+                   phase%internal_energy = internal_energy
+                   phase%specific_enthalpy = phase%internal_energy + &
+                        fluid%pressure / phase%density
+                   phase%mass_fraction(1) = 1._dp
+                   call region%viscosity(fluid%temperature, fluid%pressure, &
+                        phase%density, phase%viscosity)
+                 end associate
+
+                 select type (thermo => self%thermo)
+                 type is (IAPWS_type)
+                    call thermo%pi_liquidlike(pressure, temperature, density, &
+                         pi_liq, pseudo_phases, err)
+                 end select
                  if (err == 0) then
-
-                    do p = 1, self%num_phases
-                       call fluid%phase(p)%zero()
-                    end do
-
-                    call self%phase_saturations(primary, fluid)
-
-                    p = self%region3_phase(nint(fluid%phase_composition))
-                    associate(phase => fluid%phase(p))
-                      phase%saturation = 1._dp
-                      phase%relative_permeability = 1._dp
-                      phase%capillary_pressure = 0._dp
-                      phase%density = density
-                      phase%internal_energy = internal_energy
-                      phase%specific_enthalpy = phase%internal_energy + &
-                           fluid%pressure / phase%density
-                      phase%mass_fraction(1) = 1._dp
-                      call region%viscosity(fluid%temperature, fluid%pressure, &
-                           phase%density, phase%viscosity)
-                    end associate
-
-                    select type (thermo => self%thermo)
-                    type is (IAPWS_type)
-                       call thermo%pi_liquidlike(pressure, temperature, density, &
-                            pi_liq, pseudo_phases, err)
-                    end select
-                    if (err == 0) then
-                       fluid%liquidlike_fraction = pi_liq
-                       fluid%supercritical_phases = dble(pseudo_phases)
-                    end if
-
+                    fluid%liquidlike_fraction = pi_liq
+                    fluid%supercritical_phases = dble(pseudo_phases)
                  end if
-              end if
-            end associate
-         end if
 
-      end select
+              end if
+           end if
+         end associate
+      end if
+
     end associate
 
-  end subroutine eos_se_region_3_fluid_properties
+  end subroutine eos_se_region_0_3_fluid_properties
 
 !------------------------------------------------------------------------
 
@@ -1613,12 +1612,12 @@ contains
     region = nint(fluid%region)
 
     select case(region)
+    case (0, 3)
+       call self%region_0_3_fluid_properties(primary, rock, fluid, err)
     case (1)
        call self%region_1_fluid_properties(primary, rock, fluid, err)
     case (2, 5)
        call self%region_2_5_fluid_properties(primary, rock, fluid, err)
-    case (3)
-       call self%region_3_fluid_properties(primary, rock, fluid, err)
     case (4)
        call self%region_4_fluid_properties(primary, rock, fluid, err)
     end select
