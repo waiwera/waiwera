@@ -736,7 +736,7 @@ module IAPWS_test
     ! Locals:
     PetscInt, parameter :: n = 13
     PetscReal, parameter :: pressure(n) = &
-         [16.52916425260448e6_dp, 19.00881189173929e6_dp, &
+         [16.5292e6_dp, 19.00881189173929e6_dp, &
          20.5e6_dp, 21.e6_dp, 21.9e6_dp, 21.99e6_dp, &
          22.04e6_dp, 22.05e6_dp, &
          22.063603204895619e6_dp, &

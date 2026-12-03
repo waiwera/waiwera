@@ -357,6 +357,9 @@ contains
     PetscReal :: water_pressure, saturation_pressure
     PetscInt :: old_region
 
+    transition = PETSC_FALSE
+    err = 0
+
     old_region = nint(old_fluid%region)
 
     call self%water_pressure(primary, 1, PETSC_FALSE, water_pressure, err)
@@ -390,6 +393,9 @@ contains
     PetscReal :: water_pressure, saturation_pressure
     PetscInt :: old_region
 
+    transition = PETSC_FALSE
+    err = 0
+
     old_region = nint(old_fluid%region)
 
     call self%water_pressure(primary, 2, PETSC_FALSE, water_pressure, err)
@@ -419,7 +425,9 @@ contains
     type(fluid_type), intent(in out) :: fluid
     PetscBool, intent(out) :: transition
     PetscErrorCode, intent(out) :: err
-    ! Locals:
+
+    transition = PETSC_FALSE
+    err = 0
 
     associate (vapour_saturation => primary(2))
 

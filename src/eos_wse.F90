@@ -625,6 +625,9 @@ contains
     PetscReal :: solid_saturation
     PetscBool :: old_halite
 
+    err = 0
+    transition = PETSC_FALSE
+
     old_region = nint(old_fluid%region)
     old_halite = self%halite(old_region)
 

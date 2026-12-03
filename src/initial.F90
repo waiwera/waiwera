@@ -1015,8 +1015,7 @@ contains
     ! Locals:
     PetscSection :: y_section, fluid_section
     PetscReal, pointer, contiguous :: y_array(:), fluid_array(:)
-    PetscInt :: iminc, c, h, i, m, minc_p, num_minc_zone_cells, max_num_levels
-    PetscInt, allocatable :: ic(:)
+    PetscInt :: iminc, c, h, i, m, minc_p, num_minc_zone_cells, max_num_levels, ic
     PetscInt :: y_offset, fluid_offset, y_minc_offset, fluid_minc_offset, np
     type(fluid_type) :: fluid
     PetscInt :: frac_region
@@ -1033,8 +1032,6 @@ contains
     np = eos%num_primary_variables
 
     max_num_levels = maxval(mesh%minc%num_levels)
-    allocate(ic(max_num_levels))
-    ic = 0
     h = 0
 
     do iminc = 1, size(mesh%minc)
@@ -1054,13 +1051,16 @@ contains
                   minc_p = mesh%strata(h)%minc_point(c, 0)
                   y_offset = global_section_offset(y_section, minc_p, y_range_start)
                   associate(frac_primary => y_array(y_offset : y_offset + np - 1))
-                    fluid_offset = global_section_offset(fluid_section, minc_p, fluid_range_start)
+                    fluid_offset = global_section_offset(fluid_section, minc_p, &
+                         fluid_range_start)
                     call fluid%assign(fluid_array, fluid_offset)
                     frac_region = nint(fluid%region)
 
                     do m = 1, minc%num_levels
-                      minc_p = mesh%strata(h)%minc_point(ic(m), m)
-                       y_minc_offset = global_section_offset(y_section, minc_p, y_range_start)
+                       ic = mesh%minc_level_cells(m, c)
+                       minc_p = mesh%strata(h)%minc_point(ic, m)
+                       y_minc_offset = global_section_offset(y_section, minc_p, &
+                            y_range_start)
                        associate (primary => y_array(y_minc_offset : &
                             y_minc_offset + np - 1))
                          primary = frac_primary
@@ -1069,7 +1069,6 @@ contains
                             fluid_range_start)
                        call fluid%assign(fluid_array, fluid_minc_offset)
                        fluid%region = dble(frac_region)
-                       ic(m) = ic(m) + 1
                     end do
 
                   end associate
@@ -1084,7 +1083,6 @@ contains
     call VecRestoreArrayF90(y, y_array, ierr); CHKERRQ(ierr)
     call VecRestoreArrayF90(fluid_vector, fluid_array, ierr); CHKERRQ(ierr)
     call fluid%destroy()
-    deallocate(ic)
 
   end subroutine setup_minc_initial
 
@@ -1175,8 +1173,7 @@ contains
     ! Locals:
     PetscSection :: tracer_section
     PetscReal, pointer, contiguous :: tracer_array(:)
-    PetscInt :: iminc, c, h, i, m, minc_p, num_minc_zone_cells, max_num_levels
-    PetscInt, allocatable :: ic(:)
+    PetscInt :: iminc, c, h, i, m, minc_p, num_minc_zone_cells, max_num_levels, ic
     PetscInt :: tracer_offset, tracer_minc_offset
     IS :: minc_IS
     PetscInt, pointer :: minc_cells(:)
@@ -1186,8 +1183,6 @@ contains
     call VecGetArrayF90(tracer_vector, tracer_array, ierr); CHKERRQ(ierr)
 
     max_num_levels = maxval(mesh%minc%num_levels)
-    allocate(ic(max_num_levels))
-    ic = 0
     h = 0
 
     do iminc = 1, size(mesh%minc)
@@ -1211,14 +1206,14 @@ contains
                        tracer_offset + num_tracers - 1))
 
                     do m = 1, minc%num_levels
-                      minc_p = mesh%strata(h)%minc_point(ic(m), m)
-                      tracer_minc_offset = global_section_offset(tracer_section, &
-                           minc_p, tracer_range_start)
+                       ic = mesh%minc_level_cells(m, c)
+                       minc_p = mesh%strata(h)%minc_point(ic, m)
+                       tracer_minc_offset = global_section_offset(tracer_section, &
+                            minc_p, tracer_range_start)
                        associate (tracer => tracer_array(tracer_minc_offset : &
                             tracer_minc_offset + num_tracers - 1))
                          tracer = frac_tracer
                        end associate
-                       ic(m) = ic(m) + 1
                     end do
 
                   end associate
@@ -1231,7 +1226,6 @@ contains
     end do
 
     call VecRestoreArrayF90(tracer_vector, tracer_array, ierr); CHKERRQ(ierr)
-    deallocate(ic)
 
   end subroutine setup_minc_initial_tracer
 
