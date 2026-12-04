@@ -160,6 +160,20 @@ contains
          1316.3235489053382e3_dp, 675.0145503783217e3_dp, 1._dp], &
          zero_phase, zero_phase, 'case 8')
 
+    call properties_case([750._dp, 700._dp], 0, 0, &
+         499.1631891111185e6_dp, 700._dp, int(b'100'), &
+         zero_phase, zero_phase, &
+         [750._dp, 10.00106970654385e-5_dp, 1._dp, 1._dp, 0._dp, &
+         3036.494209999675e3_dp, 2370.94329118485e3_dp, 1._dp], &
+         'case 9')
+
+    call properties_case([300._dp, 950._dp], 0, 0, &
+         166.01957224317457e6_dp, 950._dp, int(b'100'), &
+         zero_phase, zero_phase, &
+         [300._dp, 5.906938097580561e-5_dp, 1._dp, 1._dp, 0._dp, &
+         4079.034132083807e3_dp, 3525.635557939892e3_dp, 1._dp], &
+         'case 10')
+
     call fluid%destroy()
     call rock%destroy()
     deallocate(primary, primary2, fluid_data)
