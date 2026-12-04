@@ -1320,7 +1320,7 @@ contains
              phases = int(b'001')
           case (2)
              phases = int(b'010')
-          case (3)
+          case (0, 3)
              call self%saturation%pressure(temperature, &
                   saturation_pressure, ierr)
              if (ierr == 0) then
