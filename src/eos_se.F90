@@ -1649,7 +1649,7 @@ contains
           p = 2
        end if
        s(p) = 1._dp
-    case (3)
+    case (0, 3)
        s = 0._dp
        phases = nint(fluid%phase_composition)
        p = self%region3_phase(phases)
