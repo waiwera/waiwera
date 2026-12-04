@@ -121,6 +121,12 @@ contains
          2149.0093965774586e3_dp, 2072.402126129886e3_dp, 1._dp], &
          zero_phase, 'case 2')
 
+    call properties_case([150._dp, 380._dp], 3, 0, &
+         21.515022479035553e6_dp, 380._dp, int(b'010'), zero_phase, &
+         [150._dp, 2.717844217436605e-5_dp, 1._dp, 1._dp, 0._dp, &
+         2550.286918615332e3_dp, 2406.8534354217616e3_dp, 1._dp], &
+         zero_phase, 'case 3')
+
     call properties_case([470._dp, 370._dp], 3, 0, &
          21.348358089334372e6_dp, 370._dp, int(b'001'), &
          [470._dp, 5.409468698928427e-5_dp, 1._dp, 1._dp, 0._dp, &
