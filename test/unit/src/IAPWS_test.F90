@@ -483,6 +483,21 @@ module IAPWS_test
        call test%assert(expected_phases, phases, &
             "Region 5 supercritical")
 
+       phases = IAPWS%phase_composition(0, 300.e6_dp, 20._dp)
+       expected_phases = int(b'001')
+       call test%assert(expected_phases, phases, &
+            "Region 0 liquid")
+
+       phases = IAPWS%phase_composition(0, 300.e6_dp, 500._dp)
+       expected_phases = int(b'100')
+       call test%assert(expected_phases, phases, &
+            "Region 0 supercritical")
+
+       phases = IAPWS%phase_composition(0, 51.e6_dp, 900._dp)
+       expected_phases = int(b'100')
+       call test%assert(expected_phases, phases, &
+            "Region 0 vapour")
+
     end if
 
   end subroutine test_IAPWS_phase_composition
