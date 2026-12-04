@@ -1682,7 +1682,7 @@ contains
     case (1, 2, 5)
        primary(1) = fluid%pressure
        primary(2) = fluid%temperature
-    case (3)
+    case (0, 3)
        primary(2) = fluid%temperature
        phases = self%thermo%phase_composition(region, fluid%pressure, &
             fluid%temperature)
