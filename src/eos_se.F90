@@ -1717,21 +1717,25 @@ contains
     err = 0
 
     region = nint(fluid%region)
-    if (region == 3) then
+    select case (region)
+    case (0, 3)
        call self%thermo%region(region)%ptr%properties(primary, props, err)
        if (err == 0) p = props(1)
-    else
+    case default
        p = primary(1)
-    end if
+    end select
 
     if (err == 0) then
 
        pmin = 0._dp
-       if (region == 5) then
+       select case (region)
+       case (0)
+          pmax = 1000.e6_dp
+       case (5)
           pmax = 50.e6_dp
-       else
+       case default
           pmax = 100.e6_dp
-       end if
+       end select
 
        if ((p < pmin) .or. (p > pmax)) then
           err = 1
@@ -1746,13 +1750,17 @@ contains
              end associate
           else
 
-             if (region == 5) then
+             select case (region)
+             case (0)
+                tmin = 0._dp
+                tmax = 1000._dp
+             case (5)
                 tmin = 800._dp
                 tmax = 2000._dp
-             else
+             case default
                 tmin = 0._dp
                 tmax = 800._dp
-             end if
+             end select
 
              associate (t => primary(2))
                if ((t < tmin) .or. (t > tmax)) then
