@@ -1064,7 +1064,7 @@ contains
 !------------------------------------------------------------------------
 
   subroutine test_eos_se_phase_saturations(test)
-    ! Test eos_se phase saturations in region 3.
+    ! Test eos_se phase saturations in regions 0, 3 and 5
 
     class(unit_test_type), intent(in out) :: test
     ! Locals:
@@ -1099,6 +1099,10 @@ contains
        call saturations_test([20.e6_dp, 1200._dp], 5, [0._dp, 1._dp, 0._dp], "case 7")
        call saturations_test([30.e6_dp, 1200._dp], 5, [0._dp, 0._dp, 1._dp], "case 8")
 
+       call saturations_test([900._dp, 360._dp], 0, [1._dp, 0._dp, 0._dp], "case 9")
+       call saturations_test([750._dp, 600._dp], 0, [0._dp, 0._dp, 1._dp], "case 10")
+       call saturations_test([120._dp, 950._dp], 0, [0._dp, 0._dp, 1._dp], "case 11")
+
     end if
 
     call fluid%destroy()
@@ -1120,12 +1124,13 @@ contains
       PetscInt :: i
       PetscErrorCode :: err
 
-      if (region == 3) then
+      select case (region)
+      case (0, 3)
          call thermo%region(region)%ptr%properties(primary, props, err)
          fluid%pressure = props(1)
-      else
+      case default
          fluid%pressure = primary(1)
-      end if
+      end select
       fluid%temperature = primary(2)
       fluid%region = region
       call fluid%update_phase_composition(thermo)
