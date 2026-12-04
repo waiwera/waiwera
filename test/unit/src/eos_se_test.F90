@@ -131,28 +131,34 @@ contains
          21.348358089334372e6_dp, 370._dp, int(b'001'), &
          [470._dp, 5.409468698928427e-5_dp, 1._dp, 1._dp, 0._dp, &
          1869.1405399146092e3_dp, 1823.7185014266638e3_dp, 1._dp], &
-         zero_phase, zero_phase, 'case 3')
+         zero_phase, zero_phase, 'case 4')
 
     call properties_case([36.85e6_dp, 470._dp], 2, 0, &
          36.85e6_dp, 470._dp, int(b'100'), &
          zero_phase, zero_phase, &
          [187.41219462500467_dp, 3.448876799376717e-05_dp, 1._dp, 1._dp, 0._dp, &
          2779.57079988821e3_dp, 2582.945387791982e3_dp, 1._dp], &
-         'case 4')
+         'case 5')
 
     call properties_case([15.e6_dp, 1500._dp], 5, 0, &
          15.e6_dp, 1500._dp, int(b'010'), &
          zero_phase, &
          [18.251615135369136_dp, 6.5196304149259642e-5_dp, 1._dp, 1._dp, 0._dp, &
          5938.9644418365005e3_dp, 5117.1193673733613e3_dp, 1._dp], &
-         zero_phase, 'case 5')
+         zero_phase, 'case 6')
 
     call properties_case([40.e6_dp, 1800._dp], 5, 0, &
          40.e6_dp, 1800._dp, int(b'100'), &
          zero_phase, zero_phase, &
          [41.1059667898_dp, 7.47361303430445e-5_dp, 1._dp, 1._dp, 0._dp, &
          6778.692374e3_dp, 5805.597635e3_dp, 1._dp], &
-         'case 6')
+         'case 7')
+
+    call properties_case([1100._dp, 200._dp], 0, 0, &
+         705.4398983797181e6_dp, 200._dp, int(b'001'), &
+         [1100._dp, 26.327459229124077e-5_dp, 1._dp, 1._dp, 0._dp, &
+         1316.3235489053382e3_dp, 675.0145503783217e3_dp, 1._dp], &
+         zero_phase, zero_phase, 'case 8')
 
     call fluid%destroy()
     call rock%destroy()
