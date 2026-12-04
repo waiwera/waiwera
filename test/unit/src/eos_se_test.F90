@@ -1306,6 +1306,9 @@ contains
        call convert_fluid_test( &
             [30.e6_dp, 1200._dp], 5, 2, [0._dp, 1._dp, 0._dp], "HVS")
 
+       call convert_fluid_test( &
+            [900._dp, 360._dp], 0, 1, [1._dp, 0._dp, 0._dp], "0L")
+
     end if
 
     do i = 1, 2
