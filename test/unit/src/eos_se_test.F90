@@ -923,16 +923,16 @@ contains
 
     class(unit_test_type), intent(in out) :: test
     ! Locals:
-    PetscInt, parameter :: n = 3
+    PetscInt, parameter :: n = 4
     type(fluid_type) :: fluid
     type(rock_type) :: rock
     PetscInt, parameter :: num_components = 1
     PetscInt,  parameter :: offset = 1
     PetscReal, pointer, contiguous :: fluid_data(:)
     PetscReal, parameter :: data(n, num_components + 1) = reshape([ &
-           20.e6_dp, 101.e6_dp, 55.e6_dp, &
-           360._dp, 20._dp, 1400._dp], [n, num_components + 1])
-    PetscInt, parameter :: region(n) = [1, 2, 5]
+           20.e6_dp, 101.e6_dp, 55.e6_dp, 1400._dp, &
+           360._dp, 20._dp, 1400._dp, 400._dp], [n, num_components + 1])
+    PetscInt, parameter :: region(n) = [1, 2, 5, 0]
     PetscReal :: primary(num_components + 1)
     type(eos_se_type) :: eos
     type(IAPWS_type) :: thermo
