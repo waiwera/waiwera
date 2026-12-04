@@ -1117,7 +1117,7 @@ contains
 ! ------------------------------------------------------------------------
 
   subroutine test_eos_se_check_primary_variables(test)
-    ! Test eos_se check_primary_variables in regions 3 and 5
+    ! Test eos_se check_primary_variables in regions 0, 3 and 5
 
     class(unit_test_type), intent(in out) :: test
     ! Locals:
@@ -1159,6 +1159,15 @@ contains
        call check_primary_test(primary, 5, 1, "case 6")
        primary = [40.e6_dp, 2001._dp]
        call check_primary_test(primary, 5, 1, "case 7")
+
+       primary = [1100._dp, 300._dp]
+       call check_primary_test(primary, 0, 0, "case 8")
+       primary = [900._dp, 500._dp]
+       call check_primary_test(primary, 0, 0, "case 9")
+       primary = [110._dp, 900._dp]
+       call check_primary_test(primary, 0, 0, "case 10")
+       primary = [750._dp, 900._dp]
+       call check_primary_test(primary, 0, 0, "case 11")
 
     end if
 
