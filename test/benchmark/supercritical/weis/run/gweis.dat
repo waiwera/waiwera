@@ -1,0 +1,1613 @@
+GENER02  1.00e+25  1.00e-06                                0.00  
+VERTICES
+  a      0.00      0.00
+  b     10.00      0.00
+  c     20.00      0.00
+  d     30.00      0.00
+  e     40.00      0.00
+  f     50.00      0.00
+  g     60.00      0.00
+  h     70.00      0.00
+  i     80.00      0.00
+  j     90.00      0.00
+  k    100.00      0.00
+  l    110.00      0.00
+  m    120.00      0.00
+  n    130.00      0.00
+  o    140.00      0.00
+  p    150.00      0.00
+  q    160.00      0.00
+  r    170.00      0.00
+  s    180.00      0.00
+  t    190.00      0.00
+  u    200.00      0.00
+  v    210.00      0.00
+  w    220.00      0.00
+  x    230.00      0.00
+  y    240.00      0.00
+  z    250.00      0.00
+ aa    260.00      0.00
+ ab    270.00      0.00
+ ac    280.00      0.00
+ ad    290.00      0.00
+ ae    300.00      0.00
+ af    310.00      0.00
+ ag    320.00      0.00
+ ah    330.00      0.00
+ ai    340.00      0.00
+ aj    350.00      0.00
+ ak    360.00      0.00
+ al    370.00      0.00
+ am    380.00      0.00
+ an    390.00      0.00
+ ao    400.00      0.00
+ ap    410.00      0.00
+ aq    420.00      0.00
+ ar    430.00      0.00
+ as    440.00      0.00
+ at    450.00      0.00
+ au    460.00      0.00
+ av    470.00      0.00
+ aw    480.00      0.00
+ ax    490.00      0.00
+ ay    500.00      0.00
+ az    510.00      0.00
+ ba    520.00      0.00
+ bb    530.00      0.00
+ bc    540.00      0.00
+ bd    550.00      0.00
+ be    560.00      0.00
+ bf    570.00      0.00
+ bg    580.00      0.00
+ bh    590.00      0.00
+ bi    600.00      0.00
+ bj    610.00      0.00
+ bk    620.00      0.00
+ bl    630.00      0.00
+ bm    640.00      0.00
+ bn    650.00      0.00
+ bo    660.00      0.00
+ bp    670.00      0.00
+ bq    680.00      0.00
+ br    690.00      0.00
+ bs    700.00      0.00
+ bt    710.00      0.00
+ bu    720.00      0.00
+ bv    730.00      0.00
+ bw    740.00      0.00
+ bx    750.00      0.00
+ by    760.00      0.00
+ bz    770.00      0.00
+ ca    780.00      0.00
+ cb    790.00      0.00
+ cc    800.00      0.00
+ cd    810.00      0.00
+ ce    820.00      0.00
+ cf    830.00      0.00
+ cg    840.00      0.00
+ ch    850.00      0.00
+ ci    860.00      0.00
+ cj    870.00      0.00
+ ck    880.00      0.00
+ cl    890.00      0.00
+ cm    900.00      0.00
+ cn    910.00      0.00
+ co    920.00      0.00
+ cp    930.00      0.00
+ cq    940.00      0.00
+ cr    950.00      0.00
+ cs    960.00      0.00
+ ct    970.00      0.00
+ cu    980.00      0.00
+ cv    990.00      0.00
+ cw   1000.00      0.00
+ cx   1010.00      0.00
+ cy   1020.00      0.00
+ cz   1030.00      0.00
+ da   1040.00      0.00
+ db   1050.00      0.00
+ dc   1060.00      0.00
+ dd   1070.00      0.00
+ de   1080.00      0.00
+ df   1090.00      0.00
+ dg   1100.00      0.00
+ dh   1110.00      0.00
+ di   1120.00      0.00
+ dj   1130.00      0.00
+ dk   1140.00      0.00
+ dl   1150.00      0.00
+ dm   1160.00      0.00
+ dn   1170.00      0.00
+ do   1180.00      0.00
+ dp   1190.00      0.00
+ dq   1200.00      0.00
+ dr   1210.00      0.00
+ ds   1220.00      0.00
+ dt   1230.00      0.00
+ du   1240.00      0.00
+ dv   1250.00      0.00
+ dw   1260.00      0.00
+ dx   1270.00      0.00
+ dy   1280.00      0.00
+ dz   1290.00      0.00
+ ea   1300.00      0.00
+ eb   1310.00      0.00
+ ec   1320.00      0.00
+ ed   1330.00      0.00
+ ee   1340.00      0.00
+ ef   1350.00      0.00
+ eg   1360.00      0.00
+ eh   1370.00      0.00
+ ei   1380.00      0.00
+ ej   1390.00      0.00
+ ek   1400.00      0.00
+ el   1410.00      0.00
+ em   1420.00      0.00
+ en   1430.00      0.00
+ eo   1440.00      0.00
+ ep   1450.00      0.00
+ eq   1460.00      0.00
+ er   1470.00      0.00
+ es   1480.00      0.00
+ et   1490.00      0.00
+ eu   1500.00      0.00
+ ev   1510.00      0.00
+ ew   1520.00      0.00
+ ex   1530.00      0.00
+ ey   1540.00      0.00
+ ez   1550.00      0.00
+ fa   1560.00      0.00
+ fb   1570.00      0.00
+ fc   1580.00      0.00
+ fd   1590.00      0.00
+ fe   1600.00      0.00
+ ff   1610.00      0.00
+ fg   1620.00      0.00
+ fh   1630.00      0.00
+ fi   1640.00      0.00
+ fj   1650.00      0.00
+ fk   1660.00      0.00
+ fl   1670.00      0.00
+ fm   1680.00      0.00
+ fn   1690.00      0.00
+ fo   1700.00      0.00
+ fp   1710.00      0.00
+ fq   1720.00      0.00
+ fr   1730.00      0.00
+ fs   1740.00      0.00
+ ft   1750.00      0.00
+ fu   1760.00      0.00
+ fv   1770.00      0.00
+ fw   1780.00      0.00
+ fx   1790.00      0.00
+ fy   1800.00      0.00
+ fz   1810.00      0.00
+ ga   1820.00      0.00
+ gb   1830.00      0.00
+ gc   1840.00      0.00
+ gd   1850.00      0.00
+ ge   1860.00      0.00
+ gf   1870.00      0.00
+ gg   1880.00      0.00
+ gh   1890.00      0.00
+ gi   1900.00      0.00
+ gj   1910.00      0.00
+ gk   1920.00      0.00
+ gl   1930.00      0.00
+ gm   1940.00      0.00
+ gn   1950.00      0.00
+ go   1960.00      0.00
+ gp   1970.00      0.00
+ gq   1980.00      0.00
+ gr   1990.00      0.00
+ gs   2000.00      0.00
+ gt      0.00     10.00
+ gu     10.00     10.00
+ gv     20.00     10.00
+ gw     30.00     10.00
+ gx     40.00     10.00
+ gy     50.00     10.00
+ gz     60.00     10.00
+ ha     70.00     10.00
+ hb     80.00     10.00
+ hc     90.00     10.00
+ hd    100.00     10.00
+ he    110.00     10.00
+ hf    120.00     10.00
+ hg    130.00     10.00
+ hh    140.00     10.00
+ hi    150.00     10.00
+ hj    160.00     10.00
+ hk    170.00     10.00
+ hl    180.00     10.00
+ hm    190.00     10.00
+ hn    200.00     10.00
+ ho    210.00     10.00
+ hp    220.00     10.00
+ hq    230.00     10.00
+ hr    240.00     10.00
+ hs    250.00     10.00
+ ht    260.00     10.00
+ hu    270.00     10.00
+ hv    280.00     10.00
+ hw    290.00     10.00
+ hx    300.00     10.00
+ hy    310.00     10.00
+ hz    320.00     10.00
+ ia    330.00     10.00
+ ib    340.00     10.00
+ ic    350.00     10.00
+ id    360.00     10.00
+ ie    370.00     10.00
+ if    380.00     10.00
+ ig    390.00     10.00
+ ih    400.00     10.00
+ ii    410.00     10.00
+ ij    420.00     10.00
+ ik    430.00     10.00
+ il    440.00     10.00
+ im    450.00     10.00
+ in    460.00     10.00
+ io    470.00     10.00
+ ip    480.00     10.00
+ iq    490.00     10.00
+ ir    500.00     10.00
+ is    510.00     10.00
+ it    520.00     10.00
+ iu    530.00     10.00
+ iv    540.00     10.00
+ iw    550.00     10.00
+ ix    560.00     10.00
+ iy    570.00     10.00
+ iz    580.00     10.00
+ ja    590.00     10.00
+ jb    600.00     10.00
+ jc    610.00     10.00
+ jd    620.00     10.00
+ je    630.00     10.00
+ jf    640.00     10.00
+ jg    650.00     10.00
+ jh    660.00     10.00
+ ji    670.00     10.00
+ jj    680.00     10.00
+ jk    690.00     10.00
+ jl    700.00     10.00
+ jm    710.00     10.00
+ jn    720.00     10.00
+ jo    730.00     10.00
+ jp    740.00     10.00
+ jq    750.00     10.00
+ jr    760.00     10.00
+ js    770.00     10.00
+ jt    780.00     10.00
+ ju    790.00     10.00
+ jv    800.00     10.00
+ jw    810.00     10.00
+ jx    820.00     10.00
+ jy    830.00     10.00
+ jz    840.00     10.00
+ ka    850.00     10.00
+ kb    860.00     10.00
+ kc    870.00     10.00
+ kd    880.00     10.00
+ ke    890.00     10.00
+ kf    900.00     10.00
+ kg    910.00     10.00
+ kh    920.00     10.00
+ ki    930.00     10.00
+ kj    940.00     10.00
+ kk    950.00     10.00
+ kl    960.00     10.00
+ km    970.00     10.00
+ kn    980.00     10.00
+ ko    990.00     10.00
+ kp   1000.00     10.00
+ kq   1010.00     10.00
+ kr   1020.00     10.00
+ ks   1030.00     10.00
+ kt   1040.00     10.00
+ ku   1050.00     10.00
+ kv   1060.00     10.00
+ kw   1070.00     10.00
+ kx   1080.00     10.00
+ ky   1090.00     10.00
+ kz   1100.00     10.00
+ la   1110.00     10.00
+ lb   1120.00     10.00
+ lc   1130.00     10.00
+ ld   1140.00     10.00
+ le   1150.00     10.00
+ lf   1160.00     10.00
+ lg   1170.00     10.00
+ lh   1180.00     10.00
+ li   1190.00     10.00
+ lj   1200.00     10.00
+ lk   1210.00     10.00
+ ll   1220.00     10.00
+ lm   1230.00     10.00
+ ln   1240.00     10.00
+ lo   1250.00     10.00
+ lp   1260.00     10.00
+ lq   1270.00     10.00
+ lr   1280.00     10.00
+ ls   1290.00     10.00
+ lt   1300.00     10.00
+ lu   1310.00     10.00
+ lv   1320.00     10.00
+ lw   1330.00     10.00
+ lx   1340.00     10.00
+ ly   1350.00     10.00
+ lz   1360.00     10.00
+ ma   1370.00     10.00
+ mb   1380.00     10.00
+ mc   1390.00     10.00
+ md   1400.00     10.00
+ me   1410.00     10.00
+ mf   1420.00     10.00
+ mg   1430.00     10.00
+ mh   1440.00     10.00
+ mi   1450.00     10.00
+ mj   1460.00     10.00
+ mk   1470.00     10.00
+ ml   1480.00     10.00
+ mm   1490.00     10.00
+ mn   1500.00     10.00
+ mo   1510.00     10.00
+ mp   1520.00     10.00
+ mq   1530.00     10.00
+ mr   1540.00     10.00
+ ms   1550.00     10.00
+ mt   1560.00     10.00
+ mu   1570.00     10.00
+ mv   1580.00     10.00
+ mw   1590.00     10.00
+ mx   1600.00     10.00
+ my   1610.00     10.00
+ mz   1620.00     10.00
+ na   1630.00     10.00
+ nb   1640.00     10.00
+ nc   1650.00     10.00
+ nd   1660.00     10.00
+ ne   1670.00     10.00
+ nf   1680.00     10.00
+ ng   1690.00     10.00
+ nh   1700.00     10.00
+ ni   1710.00     10.00
+ nj   1720.00     10.00
+ nk   1730.00     10.00
+ nl   1740.00     10.00
+ nm   1750.00     10.00
+ nn   1760.00     10.00
+ no   1770.00     10.00
+ np   1780.00     10.00
+ nq   1790.00     10.00
+ nr   1800.00     10.00
+ ns   1810.00     10.00
+ nt   1820.00     10.00
+ nu   1830.00     10.00
+ nv   1840.00     10.00
+ nw   1850.00     10.00
+ nx   1860.00     10.00
+ ny   1870.00     10.00
+ nz   1880.00     10.00
+ oa   1890.00     10.00
+ ob   1900.00     10.00
+ oc   1910.00     10.00
+ od   1920.00     10.00
+ oe   1930.00     10.00
+ of   1940.00     10.00
+ og   1950.00     10.00
+ oh   1960.00     10.00
+ oi   1970.00     10.00
+ oj   1980.00     10.00
+ ok   1990.00     10.00
+ ol   2000.00     10.00
+
+GRID
+  a0 4                    
+  b
+ gu
+ gt
+  a
+  b0 4                    
+  c
+ gv
+ gu
+  b
+  c0 4                    
+  d
+ gw
+ gv
+  c
+  d0 4                    
+  e
+ gx
+ gw
+  d
+  e0 4                    
+  f
+ gy
+ gx
+  e
+  f0 4                    
+  g
+ gz
+ gy
+  f
+  g0 4                    
+  h
+ ha
+ gz
+  g
+  h0 4                    
+  i
+ hb
+ ha
+  h
+  i0 4                    
+  j
+ hc
+ hb
+  i
+  j0 4                    
+  k
+ hd
+ hc
+  j
+  k0 4                    
+  l
+ he
+ hd
+  k
+  l0 4                    
+  m
+ hf
+ he
+  l
+  m0 4                    
+  n
+ hg
+ hf
+  m
+  n0 4                    
+  o
+ hh
+ hg
+  n
+  o0 4                    
+  p
+ hi
+ hh
+  o
+  p0 4                    
+  q
+ hj
+ hi
+  p
+  q0 4                    
+  r
+ hk
+ hj
+  q
+  r0 4                    
+  s
+ hl
+ hk
+  r
+  s0 4                    
+  t
+ hm
+ hl
+  s
+  t0 4                    
+  u
+ hn
+ hm
+  t
+  u0 4                    
+  v
+ ho
+ hn
+  u
+  v0 4                    
+  w
+ hp
+ ho
+  v
+  w0 4                    
+  x
+ hq
+ hp
+  w
+  x0 4                    
+  y
+ hr
+ hq
+  x
+  y0 4                    
+  z
+ hs
+ hr
+  y
+  z0 4                    
+ aa
+ ht
+ hs
+  z
+ aa0 4                    
+ ab
+ hu
+ ht
+ aa
+ ab0 4                    
+ ac
+ hv
+ hu
+ ab
+ ac0 4                    
+ ad
+ hw
+ hv
+ ac
+ ad0 4                    
+ ae
+ hx
+ hw
+ ad
+ ae0 4                    
+ af
+ hy
+ hx
+ ae
+ af0 4                    
+ ag
+ hz
+ hy
+ af
+ ag0 4                    
+ ah
+ ia
+ hz
+ ag
+ ah0 4                    
+ ai
+ ib
+ ia
+ ah
+ ai0 4                    
+ aj
+ ic
+ ib
+ ai
+ aj0 4                    
+ ak
+ id
+ ic
+ aj
+ ak0 4                    
+ al
+ ie
+ id
+ ak
+ al0 4                    
+ am
+ if
+ ie
+ al
+ am0 4                    
+ an
+ ig
+ if
+ am
+ an0 4                    
+ ao
+ ih
+ ig
+ an
+ ao0 4                    
+ ap
+ ii
+ ih
+ ao
+ ap0 4                    
+ aq
+ ij
+ ii
+ ap
+ aq0 4                    
+ ar
+ ik
+ ij
+ aq
+ ar0 4                    
+ as
+ il
+ ik
+ ar
+ as0 4                    
+ at
+ im
+ il
+ as
+ at0 4                    
+ au
+ in
+ im
+ at
+ au0 4                    
+ av
+ io
+ in
+ au
+ av0 4                    
+ aw
+ ip
+ io
+ av
+ aw0 4                    
+ ax
+ iq
+ ip
+ aw
+ ax0 4                    
+ ay
+ ir
+ iq
+ ax
+ ay0 4                    
+ az
+ is
+ ir
+ ay
+ az0 4                    
+ ba
+ it
+ is
+ az
+ ba0 4                    
+ bb
+ iu
+ it
+ ba
+ bb0 4                    
+ bc
+ iv
+ iu
+ bb
+ bc0 4                    
+ bd
+ iw
+ iv
+ bc
+ bd0 4                    
+ be
+ ix
+ iw
+ bd
+ be0 4                    
+ bf
+ iy
+ ix
+ be
+ bf0 4                    
+ bg
+ iz
+ iy
+ bf
+ bg0 4                    
+ bh
+ ja
+ iz
+ bg
+ bh0 4                    
+ bi
+ jb
+ ja
+ bh
+ bi0 4                    
+ bj
+ jc
+ jb
+ bi
+ bj0 4                    
+ bk
+ jd
+ jc
+ bj
+ bk0 4                    
+ bl
+ je
+ jd
+ bk
+ bl0 4                    
+ bm
+ jf
+ je
+ bl
+ bm0 4                    
+ bn
+ jg
+ jf
+ bm
+ bn0 4                    
+ bo
+ jh
+ jg
+ bn
+ bo0 4                    
+ bp
+ ji
+ jh
+ bo
+ bp0 4                    
+ bq
+ jj
+ ji
+ bp
+ bq0 4                    
+ br
+ jk
+ jj
+ bq
+ br0 4                    
+ bs
+ jl
+ jk
+ br
+ bs0 4                    
+ bt
+ jm
+ jl
+ bs
+ bt0 4                    
+ bu
+ jn
+ jm
+ bt
+ bu0 4                    
+ bv
+ jo
+ jn
+ bu
+ bv0 4                    
+ bw
+ jp
+ jo
+ bv
+ bw0 4                    
+ bx
+ jq
+ jp
+ bw
+ bx0 4                    
+ by
+ jr
+ jq
+ bx
+ by0 4                    
+ bz
+ js
+ jr
+ by
+ bz0 4                    
+ ca
+ jt
+ js
+ bz
+ ca0 4                    
+ cb
+ ju
+ jt
+ ca
+ cb0 4                    
+ cc
+ jv
+ ju
+ cb
+ cc0 4                    
+ cd
+ jw
+ jv
+ cc
+ cd0 4                    
+ ce
+ jx
+ jw
+ cd
+ ce0 4                    
+ cf
+ jy
+ jx
+ ce
+ cf0 4                    
+ cg
+ jz
+ jy
+ cf
+ cg0 4                    
+ ch
+ ka
+ jz
+ cg
+ ch0 4                    
+ ci
+ kb
+ ka
+ ch
+ ci0 4                    
+ cj
+ kc
+ kb
+ ci
+ cj0 4                    
+ ck
+ kd
+ kc
+ cj
+ ck0 4                    
+ cl
+ ke
+ kd
+ ck
+ cl0 4                    
+ cm
+ kf
+ ke
+ cl
+ cm0 4                    
+ cn
+ kg
+ kf
+ cm
+ cn0 4                    
+ co
+ kh
+ kg
+ cn
+ co0 4                    
+ cp
+ ki
+ kh
+ co
+ cp0 4                    
+ cq
+ kj
+ ki
+ cp
+ cq0 4                    
+ cr
+ kk
+ kj
+ cq
+ cr0 4                    
+ cs
+ kl
+ kk
+ cr
+ cs0 4                    
+ ct
+ km
+ kl
+ cs
+ ct0 4                    
+ cu
+ kn
+ km
+ ct
+ cu0 4                    
+ cv
+ ko
+ kn
+ cu
+ cv0 4                    
+ cw
+ kp
+ ko
+ cv
+ cw0 4                    
+ cx
+ kq
+ kp
+ cw
+ cx0 4                    
+ cy
+ kr
+ kq
+ cx
+ cy0 4                    
+ cz
+ ks
+ kr
+ cy
+ cz0 4                    
+ da
+ kt
+ ks
+ cz
+ da0 4                    
+ db
+ ku
+ kt
+ da
+ db0 4                    
+ dc
+ kv
+ ku
+ db
+ dc0 4                    
+ dd
+ kw
+ kv
+ dc
+ dd0 4                    
+ de
+ kx
+ kw
+ dd
+ de0 4                    
+ df
+ ky
+ kx
+ de
+ df0 4                    
+ dg
+ kz
+ ky
+ df
+ dg0 4                    
+ dh
+ la
+ kz
+ dg
+ dh0 4                    
+ di
+ lb
+ la
+ dh
+ di0 4                    
+ dj
+ lc
+ lb
+ di
+ dj0 4                    
+ dk
+ ld
+ lc
+ dj
+ dk0 4                    
+ dl
+ le
+ ld
+ dk
+ dl0 4                    
+ dm
+ lf
+ le
+ dl
+ dm0 4                    
+ dn
+ lg
+ lf
+ dm
+ dn0 4                    
+ do
+ lh
+ lg
+ dn
+ do0 4                    
+ dp
+ li
+ lh
+ do
+ dp0 4                    
+ dq
+ lj
+ li
+ dp
+ dq0 4                    
+ dr
+ lk
+ lj
+ dq
+ dr0 4                    
+ ds
+ ll
+ lk
+ dr
+ ds0 4                    
+ dt
+ lm
+ ll
+ ds
+ dt0 4                    
+ du
+ ln
+ lm
+ dt
+ du0 4                    
+ dv
+ lo
+ ln
+ du
+ dv0 4                    
+ dw
+ lp
+ lo
+ dv
+ dw0 4                    
+ dx
+ lq
+ lp
+ dw
+ dx0 4                    
+ dy
+ lr
+ lq
+ dx
+ dy0 4                    
+ dz
+ ls
+ lr
+ dy
+ dz0 4                    
+ ea
+ lt
+ ls
+ dz
+ ea0 4                    
+ eb
+ lu
+ lt
+ ea
+ eb0 4                    
+ ec
+ lv
+ lu
+ eb
+ ec0 4                    
+ ed
+ lw
+ lv
+ ec
+ ed0 4                    
+ ee
+ lx
+ lw
+ ed
+ ee0 4                    
+ ef
+ ly
+ lx
+ ee
+ ef0 4                    
+ eg
+ lz
+ ly
+ ef
+ eg0 4                    
+ eh
+ ma
+ lz
+ eg
+ eh0 4                    
+ ei
+ mb
+ ma
+ eh
+ ei0 4                    
+ ej
+ mc
+ mb
+ ei
+ ej0 4                    
+ ek
+ md
+ mc
+ ej
+ ek0 4                    
+ el
+ me
+ md
+ ek
+ el0 4                    
+ em
+ mf
+ me
+ el
+ em0 4                    
+ en
+ mg
+ mf
+ em
+ en0 4                    
+ eo
+ mh
+ mg
+ en
+ eo0 4                    
+ ep
+ mi
+ mh
+ eo
+ ep0 4                    
+ eq
+ mj
+ mi
+ ep
+ eq0 4                    
+ er
+ mk
+ mj
+ eq
+ er0 4                    
+ es
+ ml
+ mk
+ er
+ es0 4                    
+ et
+ mm
+ ml
+ es
+ et0 4                    
+ eu
+ mn
+ mm
+ et
+ eu0 4                    
+ ev
+ mo
+ mn
+ eu
+ ev0 4                    
+ ew
+ mp
+ mo
+ ev
+ ew0 4                    
+ ex
+ mq
+ mp
+ ew
+ ex0 4                    
+ ey
+ mr
+ mq
+ ex
+ ey0 4                    
+ ez
+ ms
+ mr
+ ey
+ ez0 4                    
+ fa
+ mt
+ ms
+ ez
+ fa0 4                    
+ fb
+ mu
+ mt
+ fa
+ fb0 4                    
+ fc
+ mv
+ mu
+ fb
+ fc0 4                    
+ fd
+ mw
+ mv
+ fc
+ fd0 4                    
+ fe
+ mx
+ mw
+ fd
+ fe0 4                    
+ ff
+ my
+ mx
+ fe
+ ff0 4                    
+ fg
+ mz
+ my
+ ff
+ fg0 4                    
+ fh
+ na
+ mz
+ fg
+ fh0 4                    
+ fi
+ nb
+ na
+ fh
+ fi0 4                    
+ fj
+ nc
+ nb
+ fi
+ fj0 4                    
+ fk
+ nd
+ nc
+ fj
+ fk0 4                    
+ fl
+ ne
+ nd
+ fk
+ fl0 4                    
+ fm
+ nf
+ ne
+ fl
+ fm0 4                    
+ fn
+ ng
+ nf
+ fm
+ fn0 4                    
+ fo
+ nh
+ ng
+ fn
+ fo0 4                    
+ fp
+ ni
+ nh
+ fo
+ fp0 4                    
+ fq
+ nj
+ ni
+ fp
+ fq0 4                    
+ fr
+ nk
+ nj
+ fq
+ fr0 4                    
+ fs
+ nl
+ nk
+ fr
+ fs0 4                    
+ ft
+ nm
+ nl
+ fs
+ ft0 4                    
+ fu
+ nn
+ nm
+ ft
+ fu0 4                    
+ fv
+ no
+ nn
+ fu
+ fv0 4                    
+ fw
+ np
+ no
+ fv
+ fw0 4                    
+ fx
+ nq
+ np
+ fw
+ fx0 4                    
+ fy
+ nr
+ nq
+ fx
+ fy0 4                    
+ fz
+ ns
+ nr
+ fy
+ fz0 4                    
+ ga
+ nt
+ ns
+ fz
+ ga0 4                    
+ gb
+ nu
+ nt
+ ga
+ gb0 4                    
+ gc
+ nv
+ nu
+ gb
+ gc0 4                    
+ gd
+ nw
+ nv
+ gc
+ gd0 4                    
+ ge
+ nx
+ nw
+ gd
+ ge0 4                    
+ gf
+ ny
+ nx
+ ge
+ gf0 4                    
+ gg
+ nz
+ ny
+ gf
+ gg0 4                    
+ gh
+ oa
+ nz
+ gg
+ gh0 4                    
+ gi
+ ob
+ oa
+ gh
+ gi0 4                    
+ gj
+ oc
+ ob
+ gi
+ gj0 4                    
+ gk
+ od
+ oc
+ gj
+ gk0 4                    
+ gl
+ oe
+ od
+ gk
+ gl0 4                    
+ gm
+ of
+ oe
+ gl
+ gm0 4                    
+ gn
+ og
+ of
+ gm
+ gn0 4                    
+ go
+ oh
+ og
+ gn
+ go0 4                    
+ gp
+ oi
+ oh
+ go
+ gp0 4                    
+ gq
+ oj
+ oi
+ gp
+ gq0 4                    
+ gr
+ ok
+ oj
+ gq
+ gr0 4                    
+ gs
+ ol
+ ok
+ gr
+
+CONNECTIONS
+  a  b
+  b  c
+  c  d
+  d  e
+  e  f
+  f  g
+  g  h
+  h  i
+  i  j
+  j  k
+  k  l
+  l  m
+  m  n
+  n  o
+  o  p
+  p  q
+  q  r
+  r  s
+  s  t
+  t  u
+  u  v
+  v  w
+  w  x
+  x  y
+  y  z
+  z aa
+ aa ab
+ ab ac
+ ac ad
+ ad ae
+ ae af
+ af ag
+ ag ah
+ ah ai
+ ai aj
+ aj ak
+ ak al
+ al am
+ am an
+ an ao
+ ao ap
+ ap aq
+ aq ar
+ ar as
+ as at
+ at au
+ au av
+ av aw
+ aw ax
+ ax ay
+ ay az
+ az ba
+ ba bb
+ bb bc
+ bc bd
+ bd be
+ be bf
+ bf bg
+ bg bh
+ bh bi
+ bi bj
+ bj bk
+ bk bl
+ bl bm
+ bm bn
+ bn bo
+ bo bp
+ bp bq
+ bq br
+ br bs
+ bs bt
+ bt bu
+ bu bv
+ bv bw
+ bw bx
+ bx by
+ by bz
+ bz ca
+ ca cb
+ cb cc
+ cc cd
+ cd ce
+ ce cf
+ cf cg
+ cg ch
+ ch ci
+ ci cj
+ cj ck
+ ck cl
+ cl cm
+ cm cn
+ cn co
+ co cp
+ cp cq
+ cq cr
+ cr cs
+ cs ct
+ ct cu
+ cu cv
+ cv cw
+ cw cx
+ cx cy
+ cy cz
+ cz da
+ da db
+ db dc
+ dc dd
+ dd de
+ de df
+ df dg
+ dg dh
+ dh di
+ di dj
+ dj dk
+ dk dl
+ dl dm
+ dm dn
+ dn do
+ do dp
+ dp dq
+ dq dr
+ dr ds
+ ds dt
+ dt du
+ du dv
+ dv dw
+ dw dx
+ dx dy
+ dy dz
+ dz ea
+ ea eb
+ eb ec
+ ec ed
+ ed ee
+ ee ef
+ ef eg
+ eg eh
+ eh ei
+ ei ej
+ ej ek
+ ek el
+ el em
+ em en
+ en eo
+ eo ep
+ ep eq
+ eq er
+ er es
+ es et
+ et eu
+ eu ev
+ ev ew
+ ew ex
+ ex ey
+ ey ez
+ ez fa
+ fa fb
+ fb fc
+ fc fd
+ fd fe
+ fe ff
+ ff fg
+ fg fh
+ fh fi
+ fi fj
+ fj fk
+ fk fl
+ fl fm
+ fm fn
+ fn fo
+ fo fp
+ fp fq
+ fq fr
+ fr fs
+ fs ft
+ ft fu
+ fu fv
+ fv fw
+ fw fx
+ fx fy
+ fy fz
+ fz ga
+ ga gb
+ gb gc
+ gc gd
+ gd ge
+ ge gf
+ gf gg
+ gg gh
+ gh gi
+ gi gj
+ gj gk
+ gk gl
+ gl gm
+ gm gn
+ gn go
+ go gp
+ gp gq
+ gq gr
+
+LAYERS
+ 0       0.00      0.00
+ 1     -10.00     -5.00
+
+
