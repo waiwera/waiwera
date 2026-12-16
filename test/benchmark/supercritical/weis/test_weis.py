@@ -64,7 +64,7 @@ map_out_bdy = list(range(0, geo.num_blocks))
 test_fields = ['Pressure', 'Temperature']
 field_scale = {'Pressure': 1e6, 'Temperature': 1., 'Liquid saturation': 1.}
 field_unit = {'Pressure': 'MPa', 'Temperature': '$\degree$C', 'Liquid saturation': ''}
-field_colour = {'Pressure': 'r', 'Temperature': 'b', 'Liquid saturation': 'r'}
+field_colour = {'Pressure': 'b', 'Temperature': 'r', 'Liquid saturation': 'r'}
 field_tols = {"Pressure": 0.04, "Temperature": 0.12, 'Liquid saturation': 0.06}
 
 run_names = ['4a', '4b', '4c', '4d', '4e', '4f', '5a', '5c']

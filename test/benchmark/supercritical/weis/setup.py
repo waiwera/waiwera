@@ -145,7 +145,8 @@ for case in cases:
     jsondata['thermodynamics'] = {'name': 'IAPWS'}
     jsondata['output']['fields'] = {'fluid': ['liquidlike_fraction']}
     jsondata['time']['step']['solver'] = {'linear': {'preconditioner': {'type': 'bjacobi'}}}
-    jsondata['gravity'] = [0, 0, -9.8] if case['horizontal'] else [-9.8, 0, 0]
+    jsondata['gravity'] = [0, 0, -dat.parameter['gravity']] if case['horizontal'] \
+        else [-dat.parameter['gravity'], 0, 0]
     json.dump(jsondata, open(model_case_name + '.json', 'w'), indent = 2, sort_keys = True)
 
 os.chdir(orig_dir)
